@@ -1,0 +1,31 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Live Monitoring</h1>
+<p>In-progress matches. RCON bridge is mocked in this environment (no CS2 dedicated server reachable) — see apps.moderation.rcon.</p>
+{% for match in matches %}
+<h3>Match #{{ match.id }} — {{ match.map_name }} ({{ match.game_mode }})</h3>
+<table>
+  <thead><tr><th>Player</th><th>Team</th><th>ELO</th><th>Trust score</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for p in match.participants.all %}
+    <tr>
+      <td>{{ p.user.nickname|default:"bot" }}</td>
+      <td>{{ p.team }}</td>
+      <td>{{ p.user.elo_rating|default:"—" }}</td>
+      <td>{% if p.user %}{{ p.user.trust_score }}{% else %}—{% endif %}</td>
+      <td>
+        {% if p.user %}
+        <form method="post" action="{% url 'moderation:spectate-player' match.id p.user.id %}">
+          {% csrf_token %}
+          <button type="submit">Spectate</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% empty %}
+<p>No matches currently in progress.</p>
+{% endfor %}
+{% endblock %}

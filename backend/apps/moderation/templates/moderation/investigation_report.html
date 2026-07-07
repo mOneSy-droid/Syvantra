@@ -1,0 +1,81 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Investigation Report — {{ target.nickname }}</h1>
+<p>
+  ELO {{ target.elo_rating }} ({{ target.rank_name }}) · Trust score {{ target.trust_score }} ({{ target.trust_label }})
+  · Queue tier: {{ target.queue_tier }} · Hardware ID: {{ target.hardware_id|default:"—" }}
+  · Review queue: {{ target.review_queue }}
+</p>
+
+<h2>Last 20 matches</h2>
+<table>
+  <thead><tr><th>Match</th><th>Map</th><th>Team</th><th>K/D/A</th><th>ELO before&rarr;after</th><th>Demo</th></tr></thead>
+  <tbody>
+    {% for p in recent_participations %}
+    <tr>
+      <td>#{{ p.match_id }}</td>
+      <td>{{ p.match.map_name }}</td>
+      <td>{{ p.team }}</td>
+      <td>{{ p.kills }}/{{ p.deaths }}/{{ p.assists }}</td>
+      <td>{{ p.elo_before }} &rarr; {{ p.elo_after }}</td>
+      <td>{% if p.match.demo_file_url %}<a href="{{ p.match.demo_file_url }}">link</a>{% else %}—{% endif %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="6">No matches yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<h2>Per-round anomaly flags (ML anticheat)</h2>
+<table>
+  <thead><tr><th>Match</th><th>Round</th><th>Timestamp</th><th>Type</th><th>Confidence</th></tr></thead>
+  <tbody>
+    {% for flag in anomaly_flags %}
+    <tr>
+      <td>#{{ flag.match_id }}</td>
+      <td>{{ flag.round_number }}</td>
+      <td>{{ flag.timestamp_seconds }}s</td>
+      <td>{{ flag.anomaly_type }}</td>
+      <td>{{ flag.confidence_score }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="5">No anomaly flags recorded.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<h2>Trust score history</h2>
+<ul>
+  {% for log in trust_logs %}
+  <li>{{ log.created_at }} — {{ log.delta }} ({{ log.reason }}) &rarr; {{ log.resulting_score }}</li>
+  {% empty %}<li>No trust score changes.</li>{% endfor %}
+</ul>
+
+<h2>Reports received</h2>
+<ul>
+  {% for report in reports_received %}
+  <li>{{ report.created_at }} — {{ report.get_category_display }} (by {{ report.reporter.nickname }}) {% if report.resolved %}[resolved]{% endif %}</li>
+  {% empty %}<li>No reports.</li>{% endfor %}
+</ul>
+
+<h2>Ban history (append-only)</h2>
+<ul>
+  {% for ban in ban_logs %}
+  <li>{{ ban.created_at }} — {{ ban.get_ban_type_display }}: {{ ban.reason }} (by {{ ban.issued_by.nickname|default:"system" }})</li>
+  {% empty %}<li>No ban history.</li>{% endfor %}
+</ul>
+
+<h2>Take action</h2>
+<form method="post">
+  {% csrf_token %}
+  <p>
+    <label>Action:
+      <select name="action">
+        <option value="dismiss">Dismiss (remove from review queue)</option>
+        {% for value, label in ban_types %}
+        <option value="{{ value }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </p>
+  <p><label>Duration (hours, temporary bans only): <input type="number" name="duration_hours" min="1"></label></p>
+  <p><label>Comment / reason (required for any ban): <br><textarea name="comment" rows="3" cols="60"></textarea></label></p>
+  <button type="submit">Submit decision</button>
+</form>
+{% endblock %}

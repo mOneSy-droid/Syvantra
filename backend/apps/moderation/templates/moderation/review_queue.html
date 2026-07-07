@@ -1,0 +1,23 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Report Review Queue</h1>
+<p>Users escalated automatically after {{ flagged_users|length }} pending report(s)/suspicion flags.</p>
+<table>
+  <thead>
+    <tr><th>Nickname</th><th>Trust score</th><th>ELO</th><th>Reports received</th><th>Action</th></tr>
+  </thead>
+  <tbody>
+    {% for user in flagged_users %}
+    <tr>
+      <td>{{ user.nickname }}</td>
+      <td>{{ user.trust_score }} ({{ user.trust_label }})</td>
+      <td>{{ user.elo_rating }}</td>
+      <td>{{ user.reports_received.count }}</td>
+      <td><a href="{% url 'moderation:investigation-report' user.id %}">Investigate &rarr;</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">Review queue bo'sh.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

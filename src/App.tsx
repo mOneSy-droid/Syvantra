@@ -1,0 +1,122 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ThemeProvider } from './context/ThemeContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
+import { QueueProvider } from './context/QueueContext';
+import { Layout } from './components/Layout';
+
+// Pages
+import { AuthPage } from './pages/AuthPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { MatchesPage } from './pages/MatchesPage';
+import { LeaderboardPage } from './pages/LeaderboardPage';
+import { QueuePage } from './pages/QueuePage';
+import { ClansPage } from './pages/ClansPage';
+import { TournamentsPage } from './pages/TournamentsPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+
+// Protected Route Guard
+const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-bg-main text-neon-accent flex flex-col items-center justify-center font-mono gap-3">
+        <div className="h-10 w-10 border-4 border-t-transparent border-neon-accent rounded-full animate-spin"></div>
+        <span className="uppercase tracking-widest text-xs font-bold animate-pulse">
+          Tizim yuklanmoqda...
+        </span>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace />;
+  }
+
+  return <Layout>{children}</Layout>;
+};
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <QueueProvider>
+            <BrowserRouter>
+              <Routes>
+                
+                {/* Public Authentication Path */}
+                <Route path="/auth" element={<AuthPage />} />
+
+                {/* Secure Esports Routing Pages */}
+                <Route
+                  path="/"
+                  element={
+                    <ProtectedRoute>
+                      <ProfilePage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/matches"
+                  element={
+                    <ProtectedRoute>
+                      <MatchesPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/leaderboard"
+                  element={
+                    <ProtectedRoute>
+                      <LeaderboardPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/queue"
+                  element={
+                    <ProtectedRoute>
+                      <QueuePage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/clans"
+                  element={
+                    <ProtectedRoute>
+                      <ClansPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/tournaments"
+                  element={
+                    <ProtectedRoute>
+                      <TournamentsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/spectator"
+                  element={<Navigate to="/" replace />}
+                />
+
+                {/* Custom 404 Route */}
+                <Route path="*" element={<NotFoundPage />} />
+
+              </Routes>
+            </BrowserRouter>
+          </QueueProvider>
+        </AuthProvider>
+      </ToastProvider>
+    </ThemeProvider>
+  );
+}
