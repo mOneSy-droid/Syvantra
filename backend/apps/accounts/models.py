@@ -50,8 +50,12 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     objects = UserManager()
 
-    USERNAME_FIELD = "email"
-    REQUIRED_FIELDS = ["nickname"]
+    # nickname is the login identifier (not email) — per product decision,
+    # players/admins log in with their nickname; email is still required
+    # and unique (used for account recovery / notifications), just not
+    # used to authenticate.
+    USERNAME_FIELD = "nickname"
+    REQUIRED_FIELDS = ["email"]
 
     class Meta:
         indexes = [

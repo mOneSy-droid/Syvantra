@@ -83,3 +83,40 @@ class InvestigationReportViewTests(TestCase):
         url = reverse("moderation:investigation-report", kwargs={"user_id": self.target.id})
         self.client.post(url, {"action": BanLog.BanType.PERMANENT, "comment": "Confirmed via demo review"}, follow=True)
         self.assertEqual(BanLog.objects.filter(user=self.target).count(), 1)
+
+
+class PremiumActionTests(TestCase):
+    def setUp(self):
+        self.staff = User.objects.create_superuser(
+            email="premiumadmin@test.com", nickname="PremiumAdmin", password="StrongPass123"
+        )
+        self.target = User.objects.create_user(
+            email="premiumtarget@test.com", nickname="PremiumTarget", password="StrongPass123"
+        )
+        self.client.force_login(self.staff)
+
+    def test_grant_premium_action_updates_user_and_writes_audit_log(self):
+        url = reverse("admin:accounts_user_changelist")
+        self.client.post(url, {
+            "action": "grant_premium",
+            "_selected_action": [str(self.target.id)],
+        })
+        self.target.refresh_from_db()
+        self.assertTrue(self.target.is_premium)
+        self.assertTrue(
+            AuditLog.objects.filter(affected_user=self.target, change_message="Granted premium status").exists()
+        )
+
+    def test_revoke_premium_action_updates_user_and_writes_audit_log(self):
+        self.target.is_premium = True
+        self.target.save(update_fields=["is_premium"])
+        url = reverse("admin:accounts_user_changelist")
+        self.client.post(url, {
+            "action": "revoke_premium",
+            "_selected_action": [str(self.target.id)],
+        })
+        self.target.refresh_from_db()
+        self.assertFalse(self.target.is_premium)
+        self.assertTrue(
+            AuditLog.objects.filter(affected_user=self.target, change_message="Revoked premium status").exists()
+        )

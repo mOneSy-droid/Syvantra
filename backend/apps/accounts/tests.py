@@ -62,7 +62,7 @@ class LoginTests(APITestCase):
     def test_login_success(self):
         url = reverse("auth-login")
         response = self.client.post(
-            url, {"email": "login@test.com", "password": "StrongPass123"}, format="json"
+            url, {"nickname": "LoginUser", "password": "StrongPass123"}, format="json"
         )
         self.assertEqual(response.status_code, 200)
         self.assertIn("token", response.data)
@@ -70,7 +70,7 @@ class LoginTests(APITestCase):
     def test_login_wrong_password(self):
         url = reverse("auth-login")
         response = self.client.post(
-            url, {"email": "login@test.com", "password": "wrong"}, format="json"
+            url, {"nickname": "LoginUser", "password": "wrong"}, format="json"
         )
         self.assertEqual(response.status_code, 401)
 
@@ -82,7 +82,7 @@ class LoginTests(APITestCase):
     def test_me_returns_profile_shape(self):
         login_resp = self.client.post(
             reverse("auth-login"),
-            {"email": "login@test.com", "password": "StrongPass123"},
+            {"nickname": "LoginUser", "password": "StrongPass123"},
             format="json",
         )
         token = login_resp.data["token"]
@@ -146,9 +146,11 @@ class BannedNicknameAdminManagedTests(APITestCase):
 
 
 class Admin2FABootstrapTests(APITestCase):
-    """Spec §9: 2FA mandatory for admin login. enroll_admin_2fa is the
-    out-of-band bootstrap so a fresh superuser isn't locked out by
-    OTPAdminSite (which requires a confirmed device to ever verify)."""
+    """Admin 2FA is off by default (settings.ADMIN_2FA_REQUIRED=False) for a
+    plain nickname+password /control-panel/ login. enroll_admin_2fa still
+    works regardless — it's the out-of-band bootstrap so that flipping
+    ADMIN_2FA_REQUIRED=True later doesn't lock out an existing staff user
+    (OTPAdminSite requires a confirmed device to ever verify)."""
 
     def test_command_creates_confirmed_totp_device(self):
         from django_otp.plugins.otp_totp.models import TOTPDevice
@@ -160,17 +162,37 @@ class Admin2FABootstrapTests(APITestCase):
         self.assertIsNotNone(device)
         self.assertTrue(device.confirmed)
 
-    def test_admin_site_is_otp_protected(self):
+    def test_admin_2fa_disabled_by_default(self):
+        from django.conf import settings
         from django.contrib import admin
         from django_otp.admin import OTPAdminSite
 
-        self.assertIsInstance(admin.site, OTPAdminSite)
+        self.assertFalse(settings.ADMIN_2FA_REQUIRED)
+        self.assertNotIsInstance(admin.site, OTPAdminSite)
 
-    def test_unverified_staff_cannot_access_admin_index(self):
+    def test_staff_can_access_admin_index_without_otp(self):
         staff = User.objects.create_user(
-            email="unverified@test.com", nickname="Unverified", password="StrongPass123", is_staff=True
+            email="staffuser@test.com", nickname="StaffUser", password="StrongPass123", is_staff=True
         )
         self.client.force_login(staff)
         response = self.client.get("/control-panel/")
-        # OTPAdminSite treats an unverified user as non-staff: redirected to login, not 200.
-        self.assertNotEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 200)
+
+    def test_otp_admin_site_would_reject_unverified_staff_if_enabled(self):
+        """Exercises OTPAdminSite's has_permission logic directly (without
+        globally toggling admin.site mid-suite) so the enforcement code
+        itself stays covered even while off by default."""
+        from django.test import RequestFactory
+        from django_otp.admin import OTPAdminSite
+        from django_otp.middleware import OTPMiddleware
+
+        staff = User.objects.create_user(
+            email="unverified@test.com", nickname="Unverified", password="StrongPass123", is_staff=True
+        )
+        request = RequestFactory().get("/control-panel/")
+        request.session = {}
+        middleware = OTPMiddleware(get_response=lambda r: None)
+        request.user = middleware._verify_user(request, staff)
+
+        otp_site = OTPAdminSite("otpadmin_test")
+        self.assertFalse(otp_site.has_permission(request))

@@ -11,7 +11,7 @@ interface AuthContextType {
   user: UserProfile | null;
   loading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (nickname: string, password: string) => Promise<void>;
   register: (email: string, password: string, nickname: string) => Promise<void>;
   logout: () => void;
   updateLocalUserStats: (updatedStats: Partial<UserProfile['stats']>) => void;
@@ -46,10 +46,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     restoreSession();
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = async (nickname: string, password: string) => {
     setLoading(true);
     try {
-      const response = await api.login(email, password);
+      const response = await api.login(nickname, password);
       setUser(response.user);
     } catch (error) {
       setLoading(false);

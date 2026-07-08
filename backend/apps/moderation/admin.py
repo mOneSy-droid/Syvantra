@@ -5,6 +5,7 @@ from django.utils.html import format_html
 from apps.accounts.models import User
 
 from .models import AuditLog, BanLog, MatchAnomalyFlag
+from .services import write_audit_log
 
 
 class TrustTierFilter(admin.SimpleListFilter):
@@ -70,6 +71,7 @@ class UserAdmin(admin.ModelAdmin):
     exclude = ("password",)
     readonly_fields = ("date_joined", "last_login", "referral_code")
     filter_horizontal = ("groups", "user_permissions")
+    actions = ["grant_premium", "revoke_premium"]
     fieldsets = (
         (None, {"fields": ("email",)}),
         ("Profile", {"fields": ("nickname", "country", "avatar_url", "hardware_id", "referral_code")}),
@@ -83,6 +85,28 @@ class UserAdmin(admin.ModelAdmin):
         return format_html('<a href="{}">Investigate</a>', url)
 
     investigate_link.short_description = "Investigation"
+
+    @admin.action(description="Grant premium status to selected users")
+    def grant_premium(self, request, queryset):
+        users = list(queryset)
+        queryset.update(is_premium=True)
+        for user in users:
+            write_audit_log(
+                actor=request.user, action=AuditLog.Action.UPDATE, obj=user,
+                affected_user=user, change_message="Granted premium status",
+            )
+        self.message_user(request, f"{len(users)} user(s) granted premium status.")
+
+    @admin.action(description="Revoke premium status from selected users")
+    def revoke_premium(self, request, queryset):
+        users = list(queryset)
+        queryset.update(is_premium=False)
+        for user in users:
+            write_audit_log(
+                actor=request.user, action=AuditLog.Action.UPDATE, obj=user,
+                affected_user=user, change_message="Revoked premium status",
+            )
+        self.message_user(request, f"{len(users)} user(s) had premium status revoked.")
 
 
 @admin.register(BanLog)

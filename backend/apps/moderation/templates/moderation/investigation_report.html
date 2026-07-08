@@ -1,81 +1,141 @@
 {% extends "admin/base_site.html" %}
 {% block content %}
-<h1>Investigation Report — {{ target.nickname }}</h1>
-<p>
-  ELO {{ target.elo_rating }} ({{ target.rank_name }}) · Trust score {{ target.trust_score }} ({{ target.trust_label }})
-  · Queue tier: {{ target.queue_tier }} · Hardware ID: {{ target.hardware_id|default:"—" }}
-  · Review queue: {{ target.review_queue }}
-</p>
+<div class="syvantra-page">
+  <h1>Investigation Report — {{ target.nickname }}</h1>
+  <div class="stat-line">
+    ELO <strong>{{ target.elo_rating }}</strong> ({{ target.rank_name }}) &middot;
+    Trust score <strong>{{ target.trust_score }}</strong> ({{ target.trust_label }}) &middot;
+    Queue tier: <strong>{{ target.queue_tier }}</strong> &middot;
+    Hardware ID: {{ target.hardware_id|default:"—" }} &middot;
+    Review queue: {% if target.review_queue %}<span class="syvantra-badge danger">YES</span>{% else %}<span class="syvantra-badge neutral">no</span>{% endif %}
+    &middot; Account: {% if target.is_active %}<span class="syvantra-badge ok">active</span>{% else %}<span class="syvantra-badge danger">banned</span>{% endif %}
+  </div>
 
-<h2>Last 20 matches</h2>
-<table>
-  <thead><tr><th>Match</th><th>Map</th><th>Team</th><th>K/D/A</th><th>ELO before&rarr;after</th><th>Demo</th></tr></thead>
-  <tbody>
-    {% for p in recent_participations %}
-    <tr>
-      <td>#{{ p.match_id }}</td>
-      <td>{{ p.match.map_name }}</td>
-      <td>{{ p.team }}</td>
-      <td>{{ p.kills }}/{{ p.deaths }}/{{ p.assists }}</td>
-      <td>{{ p.elo_before }} &rarr; {{ p.elo_after }}</td>
-      <td>{% if p.match.demo_file_url %}<a href="{{ p.match.demo_file_url }}">link</a>{% else %}—{% endif %}</td>
-    </tr>
-    {% empty %}<tr><td colspan="6">No matches yet.</td></tr>{% endfor %}
-  </tbody>
-</table>
+  <div class="syvantra-card">
+    <h2>Last 20 matches</h2>
+    <div class="body" style="padding:0;">
+      <table class="syvantra-table">
+        <thead><tr><th>Match</th><th>Map</th><th>Team</th><th>K/D/A</th><th>ELO before &rarr; after</th><th>Demo</th></tr></thead>
+        <tbody>
+          {% for p in recent_participations %}
+          <tr>
+            <td>#{{ p.match_id }}</td>
+            <td>{{ p.match.map_name }}</td>
+            <td>{{ p.team }}</td>
+            <td>{{ p.kills }}/{{ p.deaths }}/{{ p.assists }}</td>
+            <td>{{ p.elo_before }} &rarr; {{ p.elo_after }}</td>
+            <td>{% if p.match.demo_file_url %}<a class="syvantra-btn-link" href="{{ p.match.demo_file_url }}">link</a>{% else %}—{% endif %}</td>
+          </tr>
+          {% empty %}<tr><td colspan="6" class="syvantra-empty">No matches yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 
-<h2>Per-round anomaly flags (ML anticheat)</h2>
-<table>
-  <thead><tr><th>Match</th><th>Round</th><th>Timestamp</th><th>Type</th><th>Confidence</th></tr></thead>
-  <tbody>
-    {% for flag in anomaly_flags %}
-    <tr>
-      <td>#{{ flag.match_id }}</td>
-      <td>{{ flag.round_number }}</td>
-      <td>{{ flag.timestamp_seconds }}s</td>
-      <td>{{ flag.anomaly_type }}</td>
-      <td>{{ flag.confidence_score }}</td>
-    </tr>
-    {% empty %}<tr><td colspan="5">No anomaly flags recorded.</td></tr>{% endfor %}
-  </tbody>
-</table>
+  <div class="syvantra-card">
+    <h2>Per-round anomaly flags (ML anticheat)</h2>
+    <div class="body" style="padding:0;">
+      <table class="syvantra-table">
+        <thead><tr><th>Match</th><th>Round</th><th>Timestamp</th><th>Type</th><th>Confidence</th></tr></thead>
+        <tbody>
+          {% for flag in anomaly_flags %}
+          <tr>
+            <td>#{{ flag.match_id }}</td>
+            <td>{{ flag.round_number }}</td>
+            <td>{{ flag.timestamp_seconds }}s</td>
+            <td>{{ flag.anomaly_type }}</td>
+            <td>{{ flag.confidence_score }}</td>
+          </tr>
+          {% empty %}<tr><td colspan="5" class="syvantra-empty">No anomaly flags recorded.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 
-<h2>Trust score history</h2>
-<ul>
-  {% for log in trust_logs %}
-  <li>{{ log.created_at }} — {{ log.delta }} ({{ log.reason }}) &rarr; {{ log.resulting_score }}</li>
-  {% empty %}<li>No trust score changes.</li>{% endfor %}
-</ul>
+  <div class="syvantra-card">
+    <h2>Trust score history</h2>
+    <div class="body" style="padding:0;">
+      <table class="syvantra-table">
+        <thead><tr><th>Date</th><th>Delta</th><th>Reason</th><th>Resulting score</th></tr></thead>
+        <tbody>
+          {% for log in trust_logs %}
+          <tr>
+            <td>{{ log.created_at|date:"Y-m-d H:i" }}</td>
+            <td class="{% if log.delta < 0 %}syvantra-badge danger{% else %}syvantra-badge ok{% endif %}">{{ log.delta }}</td>
+            <td>{{ log.reason }}</td>
+            <td>{{ log.resulting_score }}</td>
+          </tr>
+          {% empty %}<tr><td colspan="4" class="syvantra-empty">No trust score changes.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 
-<h2>Reports received</h2>
-<ul>
-  {% for report in reports_received %}
-  <li>{{ report.created_at }} — {{ report.get_category_display }} (by {{ report.reporter.nickname }}) {% if report.resolved %}[resolved]{% endif %}</li>
-  {% empty %}<li>No reports.</li>{% endfor %}
-</ul>
+  <div class="syvantra-card">
+    <h2>Reports received</h2>
+    <div class="body" style="padding:0;">
+      <table class="syvantra-table">
+        <thead><tr><th>Date</th><th>Category</th><th>Reporter</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for report in reports_received %}
+          <tr>
+            <td>{{ report.created_at|date:"Y-m-d H:i" }}</td>
+            <td>{{ report.get_category_display }}</td>
+            <td>{{ report.reporter.nickname }}</td>
+            <td>{% if report.resolved %}<span class="syvantra-badge ok">resolved</span>{% else %}<span class="syvantra-badge neutral">pending</span>{% endif %}</td>
+          </tr>
+          {% empty %}<tr><td colspan="4" class="syvantra-empty">No reports.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 
-<h2>Ban history (append-only)</h2>
-<ul>
-  {% for ban in ban_logs %}
-  <li>{{ ban.created_at }} — {{ ban.get_ban_type_display }}: {{ ban.reason }} (by {{ ban.issued_by.nickname|default:"system" }})</li>
-  {% empty %}<li>No ban history.</li>{% endfor %}
-</ul>
+  <div class="syvantra-card">
+    <h2>Ban history (append-only)</h2>
+    <div class="body" style="padding:0;">
+      <table class="syvantra-table">
+        <thead><tr><th>Date</th><th>Type</th><th>Reason</th><th>Issued by</th></tr></thead>
+        <tbody>
+          {% for ban in ban_logs %}
+          <tr>
+            <td>{{ ban.created_at|date:"Y-m-d H:i" }}</td>
+            <td>{{ ban.get_ban_type_display }}</td>
+            <td>{{ ban.reason }}</td>
+            <td>{{ ban.issued_by.nickname|default:"system" }}</td>
+          </tr>
+          {% empty %}<tr><td colspan="4" class="syvantra-empty">No ban history.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 
-<h2>Take action</h2>
-<form method="post">
-  {% csrf_token %}
-  <p>
-    <label>Action:
-      <select name="action">
-        <option value="dismiss">Dismiss (remove from review queue)</option>
-        {% for value, label in ban_types %}
-        <option value="{{ value }}">{{ label }}</option>
-        {% endfor %}
-      </select>
-    </label>
-  </p>
-  <p><label>Duration (hours, temporary bans only): <input type="number" name="duration_hours" min="1"></label></p>
-  <p><label>Comment / reason (required for any ban): <br><textarea name="comment" rows="3" cols="60"></textarea></label></p>
-  <button type="submit">Submit decision</button>
-</form>
+  <div class="syvantra-card">
+    <h2>Take action</h2>
+    <div class="body">
+      <form method="post" class="syvantra-action-form">
+        {% csrf_token %}
+        <div class="form-row">
+          <label>Action</label>
+          <select name="action">
+            <option value="dismiss">Dismiss (remove from review queue)</option>
+            {% for value, label in ban_types %}
+            <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Duration (hours, temporary bans only)</label>
+          <input type="number" name="duration_hours" min="1">
+        </div>
+        <div class="form-row">
+          <label>Comment / reason (required for any ban)</label>
+          <textarea name="comment" rows="3"></textarea>
+        </div>
+        <div class="submit-row">
+          <input type="submit" value="Submit decision" class="default">
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 {% endblock %}

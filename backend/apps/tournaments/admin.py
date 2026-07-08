@@ -1,6 +1,7 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 
 from .models import BracketMatch, Tournament, TournamentRegistration
+from .services import generate_single_elimination_bracket
 
 
 class TournamentRegistrationInline(admin.TabularInline):
@@ -14,6 +15,20 @@ class TournamentAdmin(admin.ModelAdmin):
     list_filter = ("tournament_type", "status")
     search_fields = ("title",)
     inlines = [TournamentRegistrationInline]
+    actions = ["generate_bracket"]
+
+    @admin.action(description="Generate single-elimination bracket from current registrations")
+    def generate_bracket(self, request, queryset):
+        for tournament in queryset:
+            try:
+                matches = generate_single_elimination_bracket(tournament)
+                self.message_user(
+                    request,
+                    f'"{tournament.title}": bracket generated ({len(matches)} nodes).',
+                    level=messages.SUCCESS,
+                )
+            except ValueError as exc:
+                self.message_user(request, f'"{tournament.title}": {exc}', level=messages.ERROR)
 
 
 @admin.register(BracketMatch)

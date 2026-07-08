@@ -97,6 +97,7 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
@@ -152,6 +153,13 @@ CORS_ALLOW_CREDENTIALS = True
 # --- Captcha (hook only, see apps.accounts.captcha) ---
 CAPTCHA_ENABLED = config("CAPTCHA_ENABLED", default=False, cast=bool)
 CAPTCHA_SECRET_KEY = config("CAPTCHA_SECRET_KEY", default="")
+
+# --- Admin 2FA (see apps.moderation.apps.ModerationConfig.ready) ---
+# Off by default for simple nickname+password admin login during
+# development; flip to True (and run `manage.py enroll_admin_2fa`) to
+# require a confirmed TOTP device for every /control-panel/ login, per
+# spec §9 ("2FA admin login uchun MAJBURIY") for a real deployment.
+ADMIN_2FA_REQUIRED = config("ADMIN_2FA_REQUIRED", default=False, cast=bool)
 
 # --- Payments (see apps.payments.providers) ---
 PAYME_MERCHANT_ID = config("PAYME_MERCHANT_ID", default="")

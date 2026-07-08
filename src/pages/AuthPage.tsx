@@ -38,7 +38,7 @@ export const AuthPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
 
   // Login form fields
-  const [email, setEmail] = useState<string>('');
+  const [loginNickname, setLoginNickname] = useState<string>('');
   const [password, setPassword] = useState<string>('');
 
   // Register form fields
@@ -56,17 +56,17 @@ export const AuthPage: React.FC = () => {
     }
   }, [isAuthenticated, navigate]);
 
-  // 1. Submit email/password login form
+  // 1. Submit nickname/password login form
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) {
+    if (!loginNickname || !password) {
       addToast('Iltimos barcha maydonlarni to\'ldiring!', 'error');
       return;
     }
 
     setLoading(true);
     try {
-      await login(email, password);
+      await login(loginNickname, password);
       addToast('Xush kelibsiz! Tizimga muvaffaqiyatli kirdingiz.', 'success');
       navigate('/');
     } catch (err: any) {
@@ -167,21 +167,21 @@ export const AuthPage: React.FC = () => {
           {isLogin ? (
             <form onSubmit={handleSubmit} className="space-y-4 font-sans">
               
-              {/* Email field */}
+              {/* Nickname field */}
               <div className="space-y-1">
                 <label className="block text-[10px] font-mono text-txt-muted uppercase tracking-wider">
-                  EMAIL MANZILI
+                  NICKNAME
                 </label>
                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-txt-muted">
-                    <Mail className="h-4 w-4" />
+                    <UserRound className="h-4 w-4" />
                   </span>
                   <input
-                    type="email"
+                    type="text"
                     required
-                    placeholder="name@domain.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="StormRanger"
+                    value={loginNickname}
+                    onChange={(e) => setLoginNickname(e.target.value)}
                     className="w-full bg-bg-main border border-border-custom focus:border-neon-accent focus:ring-1 focus:ring-neon-accent/30 py-2.5 pl-10 pr-4 text-sm text-txt-main placeholder-txt-muted/50 focus:outline-none transition-colors rounded-sm font-mono"
                   />
                 </div>

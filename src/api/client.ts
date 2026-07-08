@@ -148,12 +148,12 @@ interface DrfPage<T> {
   results: T[];
 }
 
-// 1. login(email, password)
-export async function login(email: string, password: string): Promise<{ token: string; user: UserProfile }> {
-  if (!email || !password) {
-    throw new Error('Email va parol kiritilishi shart!');
+// 1. login(nickname, password) — nickname is the login identifier, not email
+export async function login(nickname: string, password: string): Promise<{ token: string; user: UserProfile }> {
+  if (!nickname || !password) {
+    throw new Error('Nickname va parol kiritilishi shart!');
   }
-  const response = await publicPost<{ token: string; user: UserProfile }>('/auth/login/', { email, password });
+  const response = await publicPost<{ token: string; user: UserProfile }>('/auth/login/', { nickname, password });
   setAuthToken(response.token);
   return response;
 }

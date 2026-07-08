@@ -61,9 +61,9 @@ class LoginView(APIView):
         if not verify_captcha(data.get("captcha_token")):
             return Response({"detail": "Captcha tekshiruvidan o'tmadi."}, status=400)
 
-        user = authenticate(request, email=data["email"], password=data["password"])
+        user = authenticate(request, nickname=data["nickname"], password=data["password"])
         if user is None:
-            return Response({"detail": "Email yoki parol noto'g'ri."}, status=401)
+            return Response({"detail": "Nickname yoki parol noto'g'ri."}, status=401)
         if not user.is_active:
             return Response({"detail": "Akkount faol emas (ban qilingan bo'lishi mumkin)."}, status=403)
 

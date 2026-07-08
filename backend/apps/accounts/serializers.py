@@ -101,7 +101,7 @@ class RegisterSerializer(serializers.Serializer):
 
 
 class LoginSerializer(serializers.Serializer):
-    email = serializers.EmailField()
+    nickname = serializers.CharField()
     password = serializers.CharField(write_only=True)
     captcha_token = serializers.CharField(required=False, allow_blank=True, write_only=True)
     otp_token = serializers.CharField(required=False, allow_blank=True, write_only=True)
