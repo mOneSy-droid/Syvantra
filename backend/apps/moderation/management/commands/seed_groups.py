@@ -25,6 +25,7 @@ class Command(BaseCommand):
             ("moderation", "matchanomalyflag", ["view_matchanomalyflag"]),
             ("clans", "clan", ["view_clan", "change_clan"]),
             ("tournaments", "tournament", ["view_tournament", "change_tournament"]),
+            ("accounts", "bannednickname", ["view_bannednickname", "add_bannednickname", "delete_bannednickname"]),
         ])
         support_perms = self._perms([
             ("accounts", "user", ["view_user"]),

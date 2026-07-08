@@ -1,9 +1,11 @@
 from django.core.cache import cache
+from django.core.management import call_command
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import User
+from .models import BannedNickname, User
+from .validators import validate_nickname
 
 
 class RegistrationTests(APITestCase):
@@ -109,3 +111,66 @@ class PublicProfileTests(APITestCase):
         self.assertNotEqual(response.data["email"], "real@secret.com")
         self.assertNotIn("hardwareId", response.data)
         self.assertNotIn("hardware_id", response.data)
+
+
+class BannedNicknameAdminManagedTests(APITestCase):
+    """Spec §15.4: the blacklist must be moderator-editable at runtime, not
+    a hardcoded list requiring a code deploy."""
+
+    def setUp(self):
+        cache.clear()
+
+    def test_seed_migration_populated_default_words(self):
+        self.assertTrue(BannedNickname.objects.filter(word="admin").exists())
+
+    def test_word_added_via_model_is_immediately_rejected(self):
+        BannedNickname.objects.create(word="ToxicWord")
+        with self.assertRaises(Exception):
+            validate_nickname("ToxicWord")
+
+    def test_removing_word_immediately_allows_it_again(self):
+        banned = BannedNickname.objects.create(word="TempBan")
+        with self.assertRaises(Exception):
+            validate_nickname("TempBan")
+        banned.delete()
+        validate_nickname("TempBan")  # should not raise
+
+    def test_register_endpoint_rejects_admin_manageable_word(self):
+        BannedNickname.objects.create(word="cheater123")
+        response = self.client.post(
+            reverse("auth-register"),
+            {"email": "x@test.com", "password": "StrongPass123", "nickname": "cheater123"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class Admin2FABootstrapTests(APITestCase):
+    """Spec §9: 2FA mandatory for admin login. enroll_admin_2fa is the
+    out-of-band bootstrap so a fresh superuser isn't locked out by
+    OTPAdminSite (which requires a confirmed device to ever verify)."""
+
+    def test_command_creates_confirmed_totp_device(self):
+        from django_otp.plugins.otp_totp.models import TOTPDevice
+
+        User.objects.create_superuser(email="boss@test.com", nickname="Boss", password="StrongPass123")
+        call_command("enroll_admin_2fa", "boss@test.com")
+
+        device = TOTPDevice.objects.filter(user__email="boss@test.com").first()
+        self.assertIsNotNone(device)
+        self.assertTrue(device.confirmed)
+
+    def test_admin_site_is_otp_protected(self):
+        from django.contrib import admin
+        from django_otp.admin import OTPAdminSite
+
+        self.assertIsInstance(admin.site, OTPAdminSite)
+
+    def test_unverified_staff_cannot_access_admin_index(self):
+        staff = User.objects.create_user(
+            email="unverified@test.com", nickname="Unverified", password="StrongPass123", is_staff=True
+        )
+        self.client.force_login(staff)
+        response = self.client.get("/control-panel/")
+        # OTPAdminSite treats an unverified user as non-staff: redirected to login, not 200.
+        self.assertNotEqual(response.status_code, 200)

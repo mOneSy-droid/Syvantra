@@ -99,9 +99,9 @@ export const ProfilePage: React.FC = () => {
             </div>
 
             {/* Profile Core Info */}
-            <div className="flex-1 text-center md:text-left space-y-2">
+            <div className="flex-1 min-w-0 text-center md:text-left space-y-2">
               <div className="flex flex-col md:flex-row md:items-center gap-3">
-                <h1 className="text-3xl font-display font-black uppercase tracking-wider text-txt-main">
+                <h1 className="text-2xl sm:text-3xl font-display font-black uppercase tracking-wider text-txt-main break-words">
                   {user.nickname}
                 </h1>
                 <div className="flex items-center gap-2 justify-center md:justify-start">

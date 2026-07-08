@@ -109,6 +109,31 @@ class User(AbstractBaseUser, PermissionsMixin):
         return TOTPDevice.objects.filter(user=self, confirmed=True).exists()
 
 
+class BannedNickname(models.Model):
+    """Admin-managed nickname blacklist (spec §15.4: "Taqiqlangan so'zlar
+    ro'yxatini boshqarish (qo'shish/o'chirish, real-time yangilanadi)").
+    Previously a hardcoded Python set — moved to the DB so moderators can
+    edit it without a code deploy. The word list itself is cached (see
+    apps.accounts.validators) since it's read on every registration.
+    """
+
+    word = models.CharField(max_length=32, unique=True, help_text="Case-insensitive; stored lowercase.")
+    added_by = models.ForeignKey(
+        User, null=True, blank=True, related_name="banned_nicknames_added", on_delete=models.SET_NULL
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["word"]
+
+    def save(self, *args, **kwargs):
+        self.word = self.word.lower().strip()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.word
+
+
 class Referral(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
