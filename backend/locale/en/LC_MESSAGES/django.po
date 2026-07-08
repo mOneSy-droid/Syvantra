@@ -1,0 +1,32 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Syvantra\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Bu email allaqachon ro'yxatdan o'tgan."
+msgstr "This email is already registered."
+
+msgid "Bu nickname band."
+msgstr "This nickname is already taken."
+
+msgid "Captcha tekshiruvidan o'tmadi."
+msgstr "Captcha verification failed."
+
+msgid "Nickname yoki parol noto'g'ri."
+msgstr "Incorrect nickname or password."
+
+msgid "Akkount faol emas (ban qilingan bo'lishi mumkin)."
+msgstr "Account is inactive (it may be banned)."
+
+msgid "2FA kod talab qilinadi."
+msgstr "A 2FA code is required."
+
+msgid "2FA kod noto'g'ri."
+msgstr "Incorrect 2FA code."
+
+msgid "Klan ochish uchun Premium obuna talab qilinadi."
+msgstr "A Premium subscription is required to create a clan."

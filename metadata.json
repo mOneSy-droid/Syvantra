@@ -1,0 +1,6 @@
+{
+  "name": "Syvantra",
+  "description": "Professional Esports Platform with matchmaking queues, leaderboards, clan systems, and stats.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

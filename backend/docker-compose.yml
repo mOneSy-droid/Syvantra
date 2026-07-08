@@ -1,0 +1,69 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: syvantra
+      POSTGRES_USER: syvantra
+      POSTGRES_PASSWORD: syvantra
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  pgbouncer:
+    image: edoburu/pgbouncer:1.21.0
+    environment:
+      DATABASE_URL: postgres://syvantra:syvantra@postgres:5432/syvantra
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 1000
+    ports:
+      - "6432:5432"
+    depends_on:
+      - postgres
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  django:
+    build: .
+    command: daphne -b 0.0.0.0 -p 8000 config.asgi:application
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DATABASE_URL: postgres://syvantra:syvantra@pgbouncer:5432/syvantra
+      REDIS_URL: redis://redis:6379/0
+      ML_SERVICE_URL: http://ml_service:8001
+    depends_on:
+      - pgbouncer
+      - redis
+
+  celery_worker:
+    build: .
+    command: celery -A config worker -l info
+    volumes:
+      - .:/app
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DATABASE_URL: postgres://syvantra:syvantra@pgbouncer:5432/syvantra
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      - pgbouncer
+      - redis
+
+  ml_service:
+    build: ./ml_service
+    command: uvicorn main:app --host 0.0.0.0 --port 8001
+    volumes:
+      - ./ml_service:/app
+    ports:
+      - "8001:8001"
+
+volumes:
+  postgres_data:

@@ -1,0 +1,33 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div class="syvantra-page">
+  <h1>Report Review Queue</h1>
+  <p class="subtitle">Foydalanuvchilar avtomatik ravishda 24 soat ichida 3+ report yig'ilgandan yoki yuqori ML suspicion_score'dan keyin bu ro'yxatga tushadi.</p>
+
+  <div class="stat-line"><strong>{{ flagged_users|length }}</strong> ta hisob tekshiruv kutmoqda.</div>
+
+  <div class="syvantra-card">
+    <h2>Flagged users</h2>
+    <div class="body" style="padding: 0;">
+      <table class="syvantra-table">
+        <thead>
+          <tr><th>Nickname</th><th>Trust score</th><th>ELO</th><th>Reports received</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for user in flagged_users %}
+          <tr>
+            <td>{{ user.nickname }}</td>
+            <td>{{ user.trust_score }} <span class="syvantra-badge {% if user.trust_score >= 50 %}ok{% else %}danger{% endif %}">{{ user.trust_label }}</span></td>
+            <td>{{ user.elo_rating }}</td>
+            <td>{{ user.reports_received.count }}</td>
+            <td><a class="syvantra-btn-link" href="{% url 'moderation:investigation-report' user.id %}">Investigate &rarr;</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="syvantra-empty">Review queue bo'sh — hozircha hech kim belgilanmagan.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <title>Syvantra Overlay</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #fff;
+    }
+    #overlay {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 20px;
+      background: rgba(10, 10, 16, 0.72);
+      border-radius: 8px;
+      border: 1px solid rgba(0, 255, 252, 0.4);
+      font-size: 20px;
+      white-space: nowrap;
+    }
+    .team-score { font-weight: 900; font-size: 28px; }
+    .map-name { font-size: 13px; color: #9aa; text-transform: uppercase; letter-spacing: 1px; }
+    .win-prob-bar {
+      width: 160px; height: 6px; background: #333; border-radius: 3px; overflow: hidden;
+    }
+    .win-prob-fill { height: 100%; background: #00fffc; }
+  </style>
+</head>
+<body>
+  <div id="overlay">
+    <span class="map-name" id="map-name">...</span>
+    <span class="team-score" id="score-a">0</span>
+    <div class="win-prob-bar"><div class="win-prob-fill" id="win-prob-fill" style="width: 50%;"></div></div>
+    <span class="team-score" id="score-b">0</span>
+  </div>
+  <script>
+    const matchId = {{ match_id }};
+    async function refresh() {
+      try {
+        const res = await fetch(`/api/v1/overlay/matches/${matchId}/`);
+        const data = await res.json();
+        document.getElementById('map-name').textContent = data.map_name || '';
+        document.getElementById('score-a').textContent = data.team_a_score;
+        document.getElementById('score-b').textContent = data.team_b_score;
+        const prob = data.win_probability ? data.win_probability.team_a_probability : 0.5;
+        document.getElementById('win-prob-fill').style.width = `${Math.round(prob * 100)}%`;
+      } catch (err) {
+        // silent — a transient poll failure shouldn't flash an error onto stream
+      }
+    }
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>

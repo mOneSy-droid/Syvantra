@@ -1,0 +1,136 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700;800&display=swap');
+@import "tailwindcss";
+
+:root {
+  /* Default is dark mode */
+  --color-bg-primary: #131718;
+  --color-bg-surface: #1A1F21;
+  --color-accent: #00FFFC;
+  --color-accent-dim: #0A9E9C;
+  --color-text-primary: #F2FBFB;
+  --color-text-secondary: #7A8888;
+  --color-danger: #FF3B4E;
+  --color-success: #3BFFA0;
+  --color-border: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] {
+  --color-bg-primary: #F4F7F7;
+  --color-bg-surface: #FFFFFF;
+  --color-accent: #007A78;
+  --color-accent-dim: #005957;
+  --color-text-primary: #131718;
+  --color-text-secondary: #5A6666;
+  --color-danger: #D6273A;
+  --color-success: #1FA96A;
+  --color-border: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="dark"] {
+  --color-bg-primary: #131718;
+  --color-bg-surface: #1A1F21;
+  --color-accent: #00FFFC;
+  --color-accent-dim: #0A9E9C;
+  --color-text-primary: #F2FBFB;
+  --color-text-secondary: #7A8888;
+  --color-danger: #FF3B4E;
+  --color-success: #3BFFA0;
+  --color-border: rgba(255, 255, 255, 0.08);
+}
+
+@theme {
+  --color-bg-main: var(--color-bg-primary);
+  --color-bg-card: var(--color-bg-surface);
+  --color-neon-accent: var(--color-accent);
+  --color-neon-dim: var(--color-accent-dim);
+  --color-txt-main: var(--color-text-primary);
+  --color-txt-muted: var(--color-text-secondary);
+  --color-error: var(--color-danger);
+  --color-ok: var(--color-success);
+  --color-border-custom: var(--color-border);
+  
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Orbitron", "Rajdhani", sans-serif;
+}
+
+/* Global Transition for smooth theme switching */
+body, div, header, nav, section, footer, main, aside, article, h1, h2, h3, h4, h5, h6, p, span, button, input, select, textarea, table, tr, th, td {
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+
+body {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Angled corner clip paths */
+.angled-top-right {
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+}
+
+.angled-bottom-left {
+  clip-path: polygon(0 16px, 16px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.angled-both {
+  clip-path: polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+/* High-tech border details */
+.cyber-border {
+  position: relative;
+}
+
+.cyber-border::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 10px;
+  height: 2px;
+  background-color: var(--color-accent);
+}
+
+.cyber-border::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 10px;
+  background-color: var(--color-accent);
+}
+
+/* Neon glow styles */
+.neon-glow {
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+[data-theme="dark"] .neon-glow {
+  box-shadow: 0 0 12px rgba(0, 255, 252, 0.3);
+}
+
+[data-theme="light"] .neon-glow {
+  box-shadow: 0 0 8px rgba(0, 122, 120, 0.15);
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-accent-dim);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}

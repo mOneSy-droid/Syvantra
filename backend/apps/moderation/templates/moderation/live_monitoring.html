@@ -1,0 +1,44 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div class="syvantra-page">
+  <h1>Live Monitoring</h1>
+  <p class="subtitle">In-progress matches. RCON bridge is mocked in this environment (no CS2 dedicated server reachable) — see apps.moderation.rcon.</p>
+
+  {% for match in matches %}
+  <div class="syvantra-card">
+    <h2>Match #{{ match.id }} — {{ match.map_name }} ({{ match.game_mode }})</h2>
+    <div class="body" style="padding:0;">
+      <table class="syvantra-table">
+        <thead><tr><th>Player</th><th>Team</th><th>ELO</th><th>Trust score</th><th></th></tr></thead>
+        <tbody>
+          {% for p in match.participants.all %}
+          <tr>
+            <td>{{ p.user.nickname|default:"bot" }}</td>
+            <td>{{ p.team }}</td>
+            <td>{{ p.user.elo_rating|default:"—" }}</td>
+            <td>
+              {% if p.user %}
+                <span class="syvantra-badge {% if p.user.trust_score >= 50 %}ok{% else %}danger{% endif %}">{{ p.user.trust_score }}</span>
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if p.user %}
+              <form method="post" action="{% url 'moderation:spectate-player' match.id p.user.id %}" style="margin:0;">
+                {% csrf_token %}
+                <input type="submit" value="Spectate" class="button">
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% empty %}
+  <div class="syvantra-card">
+    <div class="body syvantra-empty">No matches currently in progress.</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
