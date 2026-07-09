@@ -27,6 +27,25 @@ export interface UserProfile {
   stats: UserStats;
   joinedDate: string;
   isOnline: boolean;
+  isPremium: boolean;
+  steamId: string | null;
+  preferredLanguage: 'uz' | 'ru' | 'en';
+}
+
+export interface WeaponSkin {
+  id: number;
+  weaponClassname: string;
+  name: string;
+  paintKitId: number;
+  imageUrl: string;
+  displayOrder: number;
+}
+
+export interface UserSkinSelection {
+  weaponClassname: string;
+  skin: number;
+  skinDetail: WeaponSkin;
+  updatedAt: string;
 }
 
 export interface MatchHistoryItem {

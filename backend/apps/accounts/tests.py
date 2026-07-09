@@ -99,6 +99,37 @@ class LoginTests(APITestCase):
         for key in ["elo", "level", "matchesPlayed", "winRate", "kdRatio", "headshotPct", "longestStreak", "trustScore", "rankName"]:
             self.assertIn(key, body["stats"])
 
+    def _authed_client(self):
+        login_resp = self.client.post(
+            reverse("auth-login"), {"nickname": "LoginUser", "password": "StrongPass123"}, format="json"
+        )
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {login_resp.data['token']}")
+
+    def test_can_set_own_steam_id(self):
+        self._authed_client()
+        response = self.client.patch(reverse("auth-me"), {"steam_id": "76561198012345678"}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.steam_id, "76561198012345678")
+
+    def test_rejects_non_numeric_steam_id(self):
+        self._authed_client()
+        response = self.client.patch(reverse("auth-me"), {"steam_id": "not-a-steam-id"}, format="json")
+        self.assertEqual(response.status_code, 400)
+
+    def test_cannot_self_grant_premium_via_me_endpoint(self):
+        self._authed_client()
+        response = self.client.patch(reverse("auth-me"), {"is_premium": True}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.is_premium)
+
+    def test_public_profile_never_exposes_steam_id(self):
+        self.user.steam_id = "76561198012345678"
+        self.user.save(update_fields=["steam_id"])
+        response = self.client.get(reverse("public-profile", kwargs={"nickname": "LoginUser"}))
+        self.assertNotIn("steamId", response.json())
+
 
 class I18nTests(APITestCase):
     """Spec §19 (ko'p tillilik uz/ru/en) — backend slice: Accept-Language

@@ -10,7 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useQueue } from '../context/QueueContext';
 import { Logo } from './Logo';
-import { Sun, Moon, LogOut, Menu, X, WifiOff, Shield, Trophy, Activity, Users, Flame } from 'lucide-react';
+import { Sun, Moon, LogOut, Menu, X, WifiOff, Shield, Trophy, Activity, Users, Flame, Palette } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
@@ -44,6 +44,7 @@ export const Navbar: React.FC = () => {
       { to: '/queue', label: 'Matchmaking', icon: Flame, badge: queue.isActive ? 'LIVE' : null },
       { to: '/clans', label: 'Klanlar', icon: Users },
       { to: '/tournaments', label: 'Turnirlar', icon: Trophy },
+      { to: '/skins', label: 'Skinchanger', icon: Palette, badge: user?.isPremium ? null : 'PREMIUM' },
     ] : [])
   ];
 

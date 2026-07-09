@@ -15,6 +15,7 @@ interface AuthContextType {
   register: (email: string, password: string, nickname: string) => Promise<void>;
   logout: () => void;
   updateLocalUserStats: (updatedStats: Partial<UserProfile['stats']>) => void;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -77,6 +78,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
   };
 
+  const refreshUser = async () => {
+    const profile = await api.getMe();
+    setUser(profile);
+  };
+
   const updateLocalUserStats = (updatedStats: Partial<UserProfile['stats']>) => {
     if (user) {
       setUser({
@@ -99,6 +105,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         register,
         logout,
         updateLocalUserStats,
+        refreshUser,
       }}
     >
       {children}

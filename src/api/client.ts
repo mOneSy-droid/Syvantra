@@ -11,6 +11,8 @@ import {
   Clan,
   Tournament,
   SiteBanner,
+  WeaponSkin,
+  UserSkinSelection,
 } from '../types';
 
 // API_BASE_URL variable with fallback
@@ -184,6 +186,28 @@ export async function getMe(): Promise<UserProfile> {
 // 4. getPublicProfile(nickname)
 export async function getPublicProfile(nickname: string): Promise<UserProfile> {
   return request<UserProfile>(`/players/${encodeURIComponent(nickname)}/`);
+}
+
+// Partial self-profile update (currently just steamId — needed to link a
+// Syvantra account to the in-game player for the Premium skin changer).
+export async function updateProfile(patch: { steamId?: string }): Promise<UserProfile> {
+  return request<UserProfile>('/auth/me/', { method: 'PATCH', body: JSON.stringify(patch) });
+}
+
+// --- Skin changer (Premium-only, spec: server-side, no client file changes) ---
+export async function getSkinCatalog(): Promise<WeaponSkin[]> {
+  return request<WeaponSkin[]>('/skins/catalog/');
+}
+
+export async function getMySkinSelections(): Promise<UserSkinSelection[]> {
+  return request<UserSkinSelection[]>('/skins/my-selections/');
+}
+
+export async function setSkinSelection(weaponClassname: string, skinId: number): Promise<UserSkinSelection> {
+  return request<UserSkinSelection>(`/skins/my-selections/${encodeURIComponent(weaponClassname)}/`, {
+    method: 'PUT',
+    body: JSON.stringify({ skin: skinId }),
+  });
 }
 
 // 5. getMatchHistory(page)

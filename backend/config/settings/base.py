@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "apps.realtime",
     "apps.social",
     "apps.seasons",
+    "apps.skins",
 ]
 
 MIDDLEWARE = [
@@ -206,6 +207,12 @@ GAME_SERVER_PORT = config("GAME_SERVER_PORT", default=27015, cast=int)
 # .env (e.g. to 1) to trigger match_found solo while testing the
 # steam://connect handoff without needing 9 other queued clients.
 MATCHMAKING_QUEUE_SIZE = config("MATCHMAKING_QUEUE_SIZE", default=10, cast=int)
+
+# --- Premium skin changer (see apps.skins) — shared secret the
+# CounterStrikeSharp plugin on your own CS2 server sends as the
+# X-Skin-Api-Key header. Empty (default) = the loadout endpoint 501s
+# rather than silently accepting unauthenticated lookups.
+SKIN_LOOKUP_API_KEY = config("SKIN_LOOKUP_API_KEY", default="")
 
 # --- Pre-match anti-cheat gate (see apps.moderation.anticheat) — a
 # suspicion_score from ml_service at or above this triggers an automatic

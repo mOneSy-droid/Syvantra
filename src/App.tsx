@@ -19,6 +19,7 @@ import { LeaderboardPage } from './pages/LeaderboardPage';
 import { QueuePage } from './pages/QueuePage';
 import { ClansPage } from './pages/ClansPage';
 import { TournamentsPage } from './pages/TournamentsPage';
+import { SkinsPage } from './pages/SkinsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 // Protected Route Guard
@@ -101,6 +102,14 @@ export default function App() {
                   element={
                     <ProtectedRoute>
                       <TournamentsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/skins"
+                  element={
+                    <ProtectedRoute>
+                      <SkinsPage />
                     </ProtectedRoute>
                   }
                 />
