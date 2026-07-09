@@ -6,6 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useLanguage } from '../context/LanguageContext';
 import { getSkinCatalog, getMySkinSelections, setSkinSelection, updateProfile } from '../api/client';
 import { WeaponSkin, UserSkinSelection } from '../types';
 import { Skeleton } from '../components/Skeleton';
@@ -22,6 +23,7 @@ const WEAPON_LABELS: Record<string, string> = {
 export const SkinsPage: React.FC = () => {
   const { user, refreshUser } = useAuth();
   const { addToast } = useToast();
+  const { t } = useLanguage();
 
   const [catalog, setCatalog] = useState<WeaponSkin[]>([]);
   const [selections, setSelections] = useState<UserSkinSelection[]>([]);
@@ -42,7 +44,7 @@ export const SkinsPage: React.FC = () => {
           setSelections(mine);
         }
       } catch (err: any) {
-        addToast(err.message || "Skinlar ro'yxatini yuklab bo'lmadi.", 'error');
+        addToast(err.message || t('skins.loadError'), 'error');
       } finally {
         setLoading(false);
       }
@@ -52,16 +54,16 @@ export const SkinsPage: React.FC = () => {
 
   const handleSaveSteamId = async () => {
     if (!/^\d{15,20}$/.test(steamIdInput.trim())) {
-      addToast("SteamID64 noto'g'ri formatda — faqat raqamlardan iborat bo'lishi kerak.", 'error');
+      addToast(t('skins.steamIdFormatError'), 'error');
       return;
     }
     setSavingSteamId(true);
     try {
       await updateProfile({ steamId: steamIdInput.trim() });
       await refreshUser();
-      addToast('Steam ID saqlandi!', 'success');
+      addToast(t('skins.steamIdSaved'), 'success');
     } catch (err: any) {
-      addToast(err.message || "Steam ID saqlashda xatolik yuz berdi.", 'error');
+      addToast(err.message || t('skins.steamIdSaveError'), 'error');
     } finally {
       setSavingSteamId(false);
     }
@@ -72,9 +74,9 @@ export const SkinsPage: React.FC = () => {
     try {
       const updated = await setSkinSelection(weaponClassname, skin.id);
       setSelections((prev) => [...prev.filter((s) => s.weaponClassname !== weaponClassname), updated]);
-      addToast(`${skin.name} tanlandi!`, 'success', 3000);
+      addToast(`${skin.name} ${t('skins.skinPicked')}`, 'success', 3000);
     } catch (err: any) {
-      addToast(err.message || 'Skin tanlashda xatolik yuz berdi.', 'error');
+      addToast(err.message || t('skins.skinPickError'), 'error');
     } finally {
       setPickingWeapon(null);
     }
@@ -87,10 +89,10 @@ export const SkinsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="border-b border-border-custom pb-4">
         <h1 className="text-2xl md:text-3xl font-display font-black uppercase tracking-wider text-txt-main flex items-center gap-3">
-          <Palette className="h-7 w-7 text-neon-accent" /> Skinchanger
+          <Palette className="h-7 w-7 text-neon-accent" /> {t('skins.title')}
         </h1>
         <p className="text-xs font-mono text-txt-muted uppercase tracking-widest">
-          Faqat sizning serveringizda ishlaydi — mijoz fayllariga tegmaydi, VAC xavfsiz
+          {t('skins.subtitle')}
         </p>
       </div>
 
@@ -100,10 +102,10 @@ export const SkinsPage: React.FC = () => {
             <Lock className="h-8 w-8" />
           </div>
           <h3 className="text-base font-display font-black uppercase tracking-wider text-txt-main">
-            Faqat Premium foydalanuvchilar uchun
+            {t('skins.premiumOnlyTitle')}
           </h3>
           <p className="text-xs text-txt-muted font-sans leading-relaxed">
-            Skinchanger funksiyasidan foydalanish uchun Premium obunaga ega bo'lishingiz kerak.
+            {t('skins.premiumOnlyBody')}
           </p>
         </div>
       ) : loading ? (
@@ -113,11 +115,11 @@ export const SkinsPage: React.FC = () => {
           <div className="flex items-center gap-3">
             <Server className="h-6 w-6 text-neon-accent" />
             <h3 className="text-sm font-display font-black uppercase tracking-wider text-txt-main">
-              Avval Steam ID'ingizni bog'lang
+              {t('skins.linkSteamTitle')}
             </h3>
           </div>
           <p className="text-xs text-txt-muted font-sans leading-relaxed">
-            Serveringiz sizni aniqlashi uchun SteamID64'ingizni kiriting (17 xonali raqam).
+            {t('skins.linkSteamBody')}
           </p>
           <div className="flex gap-3">
             <input
@@ -132,7 +134,7 @@ export const SkinsPage: React.FC = () => {
               disabled={savingSteamId}
               className="px-5 py-2.5 bg-neon-accent text-bg-main font-display font-black uppercase tracking-wider text-xs rounded-sm hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 transition-all flex items-center gap-2 cursor-pointer"
             >
-              <Save className="h-4 w-4" /> {savingSteamId ? 'Saqlanmoqda...' : 'Saqlash'}
+              <Save className="h-4 w-4" /> {savingSteamId ? t('skins.saving') : t('skins.save')}
             </button>
           </div>
         </div>
@@ -156,7 +158,7 @@ export const SkinsPage: React.FC = () => {
                         disabled={pickingWeapon === weapon}
                         className={`relative p-4 bg-bg-card border text-left transition-all rounded-sm cursor-pointer disabled:opacity-50 disabled:cursor-wait ${
                           isSelected
-                            ? 'border-neon-accent shadow-[0_0_15px_rgba(0,255,252,0.15)]'
+                            ? 'border-neon-accent shadow-[0_0_15px_rgba(255,106,26,0.15)]'
                             : 'border-border-custom hover:border-neon-accent/40'
                         }`}
                       >

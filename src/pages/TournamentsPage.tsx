@@ -5,6 +5,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useToast } from '../context/ToastContext';
+import { useLanguage } from '../context/LanguageContext';
 import { getTournaments, registerForTournament } from '../api/client';
 import { Tournament } from '../types';
 import { Skeleton } from '../components/Skeleton';
@@ -12,6 +13,7 @@ import { Trophy, Calendar, Users, Award, ShieldAlert, CheckCircle2 } from 'lucid
 
 export const TournamentsPage: React.FC = () => {
   const { addToast } = useToast();
+  const { t } = useLanguage();
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [registeringId, setRegisteringId] = useState<string | null>(null);
@@ -22,7 +24,7 @@ export const TournamentsPage: React.FC = () => {
         const data = await getTournaments();
         setTournaments(data);
       } catch (err: any) {
-        addToast(err.message || "Turnirlar ro'yxatini yuklab bo'lmadi.", 'error');
+        addToast(err.message || t('tournaments.loadError'), 'error');
       } finally {
         setLoading(false);
       }
@@ -34,12 +36,12 @@ export const TournamentsPage: React.FC = () => {
     setRegisteringId(tournament.id);
     try {
       await registerForTournament(tournament.id);
-      addToast(`"${tournament.title}" turniriga ro'yxatdan o'tdingiz!`, 'success');
+      addToast(`"${tournament.title}" ${t('tournaments.registerSuccess')}`, 'success');
       setTournaments((prev) =>
-        prev.map((t) => (t.id === tournament.id ? { ...t, teamsCount: t.teamsCount + 1 } : t))
+        prev.map((item) => (item.id === tournament.id ? { ...item, teamsCount: item.teamsCount + 1 } : item))
       );
     } catch (err: any) {
-      addToast(err.message || "Turnirga ro'yxatdan o'tishda xatolik yuz berdi.", 'error');
+      addToast(err.message || t('tournaments.registerError'), 'error');
     } finally {
       setRegisteringId(null);
     }
@@ -51,10 +53,10 @@ export const TournamentsPage: React.FC = () => {
       {/* Title */}
       <div className="border-b border-border-custom pb-4">
         <h1 className="text-2xl md:text-3xl font-display font-black uppercase tracking-wider text-txt-main">
-          Chempionatlar & Turnirlar
+          {t('tournaments.title')}
         </h1>
         <p className="text-xs font-mono text-txt-muted uppercase tracking-widest">
-          Sovrin jamg'armalari uchun kurashing, klaningiz nomidan ishtirok eting va professional darajaga chiqing
+          {t('tournaments.subtitle')}
         </p>
       </div>
 
@@ -69,9 +71,9 @@ export const TournamentsPage: React.FC = () => {
             <Trophy className="h-8 w-8" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-base font-display font-black uppercase tracking-wider text-txt-main">Hozircha turnir yo'q</h3>
+            <h3 className="text-base font-display font-black uppercase tracking-wider text-txt-main">{t('tournaments.noneYet')}</h3>
             <p className="text-xs text-txt-muted font-sans leading-relaxed">
-              Yaqin orada yangi chempionatlar e'lon qilinadi. Kuzatib boring!
+              {t('tournaments.noneYetHint')}
             </p>
           </div>
         </div>
@@ -82,7 +84,7 @@ export const TournamentsPage: React.FC = () => {
           return (
             <div
               key={tour.id}
-              className="bg-bg-card border border-border-custom p-6 angled-top-right flex flex-col justify-between neon-glow hover:border-neon-accent/40 hover:scale-[1.015] hover:shadow-[0_0_15px_rgba(0,255,252,0.08)] transition-all duration-200"
+              className="bg-bg-card border border-border-custom p-6 angled-top-right flex flex-col justify-between neon-glow hover:border-neon-accent/40 hover:scale-[1.015] hover:shadow-[0_0_15px_rgba(255,106,26,0.08)] transition-all duration-200"
             >
               <div className="space-y-4">
                 {/* Status Indicator */}
@@ -95,7 +97,7 @@ export const TournamentsPage: React.FC = () => {
                       ? 'bg-error/15 text-error border border-error/20 animate-pulse'
                       : 'bg-txt-muted/10 text-txt-muted border border-border-custom'
                   }`}>
-                    {tour.status === 'Open' ? 'Ro\'yxat ochiq' : tour.status === 'Live' ? 'Jonli efir (LIVE)' : 'Yaqinda tugagan'}
+                    {tour.status === 'Open' ? t('tournaments.statusOpen') : tour.status === 'Live' ? t('tournaments.statusLive') : t('tournaments.statusFinished')}
                   </span>
                 </div>
 
@@ -107,11 +109,11 @@ export const TournamentsPage: React.FC = () => {
                 {/* Info blocks */}
                 <div className="grid grid-cols-2 gap-3 text-xs font-mono">
                   <div className="bg-bg-main p-3 border border-border-custom rounded-sm">
-                    <span className="text-[9px] text-txt-muted uppercase">Sovrin Jamg'armasi</span>
+                    <span className="text-[9px] text-txt-muted uppercase">{t('tournaments.prizePool')}</span>
                     <div className="text-sm font-bold text-neon-accent mt-0.5">{tour.prizePool}</div>
                   </div>
                   <div className="bg-bg-main p-3 border border-border-custom rounded-sm">
-                    <span className="text-[9px] text-txt-muted uppercase">Boshlanish sanasi</span>
+                    <span className="text-[9px] text-txt-muted uppercase">{t('tournaments.startDate')}</span>
                     <div className="text-sm font-bold text-txt-main mt-0.5">{tour.startDate}</div>
                   </div>
                 </div>
@@ -119,8 +121,8 @@ export const TournamentsPage: React.FC = () => {
                 {/* Teams filled progress bar */}
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-[10px] font-mono text-txt-muted uppercase">
-                    <span>Ishtirokchi jamoalar</span>
-                    <span>{tour.teamsCount} / {tour.maxTeams} jamoalar</span>
+                    <span>{t('tournaments.teamsJoined')}</span>
+                    <span>{tour.teamsCount} / {tour.maxTeams} {t('tournaments.teamsCount')}</span>
                   </div>
                   <div className="h-1.5 bg-bg-main border border-border-custom rounded-sm overflow-hidden">
                     <div className="bg-neon-accent h-full transition-all duration-300" style={{ width: `${progress}%` }}></div>
@@ -134,20 +136,20 @@ export const TournamentsPage: React.FC = () => {
                   <button
                     onClick={() => handleRegister(tour)}
                     disabled={registeringId === tour.id}
-                    className="w-full py-2.5 bg-neon-accent text-bg-main font-display font-black uppercase tracking-wider rounded-sm hover:bg-neon-accent/90 disabled:opacity-50 disabled:cursor-wait transition-all text-center cursor-pointer shadow-[0_0_10px_rgba(0,255,252,0.15)] flex items-center justify-center gap-1.5"
+                    className="w-full py-2.5 bg-neon-accent text-bg-main font-display font-black uppercase tracking-wider rounded-sm hover:bg-neon-accent/90 disabled:opacity-50 disabled:cursor-wait transition-all text-center cursor-pointer shadow-[0_0_10px_rgba(255,106,26,0.15)] flex items-center justify-center gap-1.5"
                   >
-                    <Trophy className="h-4 w-4" /> {registeringId === tour.id ? 'YUBORILMOQDA...' : "TURNIRGA RO'YXATDAN O'TISH"}
+                    <Trophy className="h-4 w-4" /> {registeringId === tour.id ? t('tournaments.submitting') : t('tournaments.registerCta')}
                   </button>
                 ) : tour.status === 'Live' ? (
                   <button
                     disabled
                     className="w-full py-2.5 bg-error/10 border border-error/30 text-error font-display font-black uppercase tracking-wider rounded-sm text-center cursor-not-allowed flex items-center justify-center gap-1.5 animate-pulse"
                   >
-                    <ShieldAlert className="h-4 w-4" /> TURNIR JONLI EFIRDA O'TMOQDA
+                    <ShieldAlert className="h-4 w-4" /> {t('tournaments.liveNow')}
                   </button>
                 ) : (
                   <div className="py-2.5 bg-bg-main/30 border border-border-custom text-txt-muted font-display font-black uppercase tracking-wider rounded-sm text-center text-xs flex items-center justify-center gap-1.5">
-                    <CheckCircle2 className="h-4 w-4 text-txt-muted" /> TURNIR MUVAFFAQIYATLI TUGAGAN
+                    <CheckCircle2 className="h-4 w-4 text-txt-muted" /> {t('tournaments.finished')}
                   </div>
                 )}
               </div>

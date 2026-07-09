@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import { Logo } from '../components/Logo';
 import {
   Lock,
@@ -31,6 +32,7 @@ export const AuthPage: React.FC = () => {
   const { login, register, isAuthenticated } = useAuth();
   const { addToast } = useToast();
   const { theme } = useTheme();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const [isLogin, setIsLogin] = useState<boolean>(true);
@@ -60,17 +62,17 @@ export const AuthPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!loginNickname || !password) {
-      addToast('Iltimos barcha maydonlarni to\'ldiring!', 'error');
+      addToast(t('auth.fillAllFields'), 'error');
       return;
     }
 
     setLoading(true);
     try {
       await login(loginNickname, password);
-      addToast('Xush kelibsiz! Tizimga muvaffaqiyatli kirdingiz.', 'success');
+      addToast(t('auth.welcomeBack'), 'success');
       navigate('/');
     } catch (err: any) {
-      addToast(err.message || 'Xatolik yuz berdi. Qayta urinib ko\'ring.', 'error');
+      addToast(err.message || t('auth.genericError'), 'error');
     } finally {
       setLoading(false);
     }
@@ -80,28 +82,25 @@ export const AuthPage: React.FC = () => {
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!regNickname || !regEmail || !regPassword) {
-      addToast("Iltimos barcha maydonlarni to'ldiring!", 'error');
+      addToast(t('auth.fillAllFields'), 'error');
       return;
     }
     if (regPassword !== regPasswordConfirm) {
-      addToast('Parollar mos kelmadi!', 'error');
+      addToast(t('auth.passwordMismatch'), 'error');
       return;
     }
     if (!/^[A-Za-z0-9_]{3,20}$/.test(regNickname)) {
-      addToast(
-        "Nickname 3-20 belgidan iborat bo'lishi va faqat lotin harflari, raqam va pastki chiziqdan tashkil topishi kerak.",
-        'error'
-      );
+      addToast(t('auth.nicknameFormatError'), 'error');
       return;
     }
 
     setLoading(true);
     try {
       await register(regEmail, regPassword, regNickname);
-      addToast("Ro'yxatdan muvaffaqiyatli o'tdingiz! Xush kelibsiz, Syvantra.", 'success');
+      addToast(t('auth.registerSuccess'), 'success');
       navigate('/');
     } catch (err: any) {
-      addToast(err.message || "Ro'yxatdan o'tishda xatolik yuz berdi.", 'error');
+      addToast(err.message || t('auth.registerError'), 'error');
     } finally {
       setLoading(false);
     }
@@ -125,13 +124,13 @@ export const AuthPage: React.FC = () => {
       {/* Outer framing container */}
       <div className="max-w-md w-full relative z-10">
         {/* Core container card */}
-        <div className="bg-bg-card/90 border border-border-custom p-8 shadow-[0_0_30px_rgba(0,255,252,0.04)] backdrop-blur-md angled-both">
+        <div className="bg-bg-card/90 border border-border-custom p-8 shadow-[0_0_30px_rgba(255,106,26,0.06)] backdrop-blur-md angled-both">
           
           {/* Brand header */}
           <div className="flex flex-col items-center mb-8">
             <Logo size={56} showText={true} />
             <p className="text-xs font-mono uppercase text-txt-muted mt-2 tracking-widest text-center">
-              PRO ESPORTS MATCHMAKING PLATFORM
+              {t('auth.tagline')}
             </p>
           </div>
 
@@ -147,7 +146,7 @@ export const AuthPage: React.FC = () => {
                   : 'text-txt-muted hover:text-txt-main'
               }`}
             >
-              KIRISH (LOGIN)
+              {t('auth.loginTab')}
             </button>
             <button
               onClick={() => {
@@ -159,7 +158,7 @@ export const AuthPage: React.FC = () => {
                   : 'text-txt-muted hover:text-txt-main'
               }`}
             >
-              RO'YXATDAN O'TISH
+              {t('auth.registerTab')}
             </button>
           </div>
 
@@ -170,7 +169,7 @@ export const AuthPage: React.FC = () => {
               {/* Nickname field */}
               <div className="space-y-1">
                 <label className="block text-[10px] font-mono text-txt-muted uppercase tracking-wider">
-                  NICKNAME
+                  {t('auth.nickname')}
                 </label>
                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-txt-muted">
@@ -191,13 +190,13 @@ export const AuthPage: React.FC = () => {
               <div className="space-y-1">
                 <div className="flex justify-between items-center">
                   <label className="block text-[10px] font-mono text-txt-muted uppercase tracking-wider">
-                    PAROL / MAXFIY KALIT
+                    {t('auth.password')}
                   </label>
-                  <span 
-                    onClick={() => addToast('Siz soxta rejimdasiz! Har qanday parol bilan kirishingiz mumkin.', 'info')} 
+                  <span
+                    onClick={() => addToast(t('auth.fakeModeInfo'), 'info')}
                     className="text-[10px] font-mono text-neon-accent hover:underline cursor-pointer"
                   >
-                    Parolni unutdingizmi?
+                    {t('auth.forgotPassword')}
                   </span>
                 </div>
                 <div className="relative">
@@ -226,13 +225,14 @@ export const AuthPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-6 py-3 px-4 bg-neon-accent hover:bg-neon-accent/90 disabled:bg-neon-dim disabled:opacity-50 text-bg-main font-display font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_15px_rgba(0,255,252,0.2)] hover:scale-[1.01] active:scale-[0.99]"
+                style={{ background: loading ? undefined : 'var(--gradient-accent)' }}
+                className="w-full mt-6 py-3 px-4 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_20px_rgba(255,106,26,0.3)] hover:scale-[1.01] active:scale-[0.99] angled-top-right"
               >
                 {loading ? (
-                  <span>Yuklanmoqda...</span>
+                  <span>{t('common.loading')}</span>
                 ) : (
                   <>
-                    <span>PLATFORMAGA KIRISH</span>
+                    <span>{t('auth.loginSubmit')}</span>
                     <ArrowRight className="h-4 w-4" />
                   </>
                 )}
@@ -245,7 +245,7 @@ export const AuthPage: React.FC = () => {
               {/* Nickname field */}
               <div className="space-y-1">
                 <label className="block text-[10px] font-mono text-txt-muted uppercase tracking-wider">
-                  NICKNAME
+                  {t('auth.nickname')}
                 </label>
                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-txt-muted">
@@ -263,14 +263,14 @@ export const AuthPage: React.FC = () => {
                   />
                 </div>
                 <p className="text-[9px] font-mono text-txt-muted/70 uppercase pl-1">
-                  3-20 belgi, faqat lotin harflari/raqam/pastki chiziq
+                  {t('auth.nicknameHint')}
                 </p>
               </div>
 
               {/* Email field */}
               <div className="space-y-1">
                 <label className="block text-[10px] font-mono text-txt-muted uppercase tracking-wider">
-                  EMAIL MANZILI
+                  {t('auth.email')}
                 </label>
                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-txt-muted">
@@ -290,7 +290,7 @@ export const AuthPage: React.FC = () => {
               {/* Password field */}
               <div className="space-y-1">
                 <label className="block text-[10px] font-mono text-txt-muted uppercase tracking-wider">
-                  PAROL
+                  {t('auth.registerPassword')}
                 </label>
                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-txt-muted">
@@ -318,7 +318,7 @@ export const AuthPage: React.FC = () => {
               {/* Confirm Password field */}
               <div className="space-y-1">
                 <label className="block text-[10px] font-mono text-txt-muted uppercase tracking-wider">
-                  PAROLNI TASDIQLANG
+                  {t('auth.confirmPassword')}
                 </label>
                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-txt-muted">
@@ -339,13 +339,14 @@ export const AuthPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-6 py-3 px-4 bg-neon-accent hover:bg-neon-accent/90 disabled:bg-neon-dim disabled:opacity-50 text-bg-main font-display font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_15px_rgba(0,255,252,0.2)] hover:scale-[1.01] active:scale-[0.99]"
+                style={{ background: loading ? undefined : 'var(--gradient-accent)' }}
+                className="w-full mt-6 py-3 px-4 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_20px_rgba(255,106,26,0.3)] hover:scale-[1.01] active:scale-[0.99] angled-top-right"
               >
                 {loading ? (
-                  <span>Yuklanmoqda...</span>
+                  <span>{t('common.loading')}</span>
                 ) : (
                   <>
-                    <span>RO'YXATDAN O'TISH</span>
+                    <span>{t('auth.registerSubmit')}</span>
                     <ArrowRight className="h-4 w-4" />
                   </>
                 )}
@@ -357,7 +358,7 @@ export const AuthPage: React.FC = () => {
           <div className="mt-8 pt-6 border-t border-border-custom text-center">
             <div className="flex items-center justify-center gap-1.5 text-[9px] font-mono text-txt-muted uppercase tracking-widest">
               <ShieldAlert className="h-3.5 w-3.5 text-neon-accent" />
-              <span>SYVANTRA SECURE GUARD FAOL • AES-256 SAKLANMOQDA</span>
+              <span>{t('auth.secureFooter')}</span>
             </div>
           </div>
 

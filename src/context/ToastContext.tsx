@@ -5,6 +5,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { ToastMessage } from '../types';
+import { useLanguage } from './LanguageContext';
 
 interface ToastContextType {
   toasts: ToastMessage[];
@@ -18,6 +19,7 @@ interface ToastContextType {
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { t } = useLanguage();
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [isDegradedMode, setDegradedMode] = useState<boolean>(false);
@@ -29,12 +31,12 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       const handleOnline = () => {
         setIsOnline(true);
-        addToast("Tarmoq aloqasi tiklandi. Tizim online holatda.", "success", 4000);
+        addToast(t('system.networkRestored'), "success", 4000);
       };
 
       const handleOffline = () => {
         setIsOnline(false);
-        addToast("Tarmoq aloqasi uzildi. Ba'zi funksiyalar cheklangan bo'lishi mumkin (Offline rejim).", "error", 6000);
+        addToast(t('system.networkLost'), "error", 6000);
       };
 
       window.addEventListener('online', handleOnline);
@@ -90,11 +92,11 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 : 'bg-bg-card border-neon-dim text-txt-main'
             }`}
             style={{
-              boxShadow: toast.type === 'success' 
-                ? '0 0 10px rgba(59, 255, 160, 0.15)' 
-                : toast.type === 'error' 
-                ? '0 0 10px rgba(255, 59, 78, 0.15)' 
-                : '0 0 10px rgba(0, 255, 252, 0.15)'
+              boxShadow: toast.type === 'success'
+                ? '0 0 10px rgba(0, 255, 140, 0.15)'
+                : toast.type === 'error'
+                ? '0 0 10px rgba(255, 75, 92, 0.15)'
+                : '0 0 10px rgba(255, 106, 26, 0.15)'
             }}
           >
             <span className="flex-1 pr-3">{toast.message}</span>

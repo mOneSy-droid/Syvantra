@@ -6,15 +6,19 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useLanguage } from '../context/LanguageContext';
 import { getLeaderboard } from '../api/client';
 import { LeaderboardItem } from '../types';
 import { Skeleton } from '../components/Skeleton';
 import { CountUp } from '../components/CountUp';
+import { LevelBadge } from '../components/LevelBadge';
+import { eloToLevel } from '../utils/level';
 import { Trophy, Search, ChevronLeft, ChevronRight, Award, Globe, HelpCircle } from 'lucide-react';
 
 export const LeaderboardPage: React.FC = () => {
   const { user } = useAuth();
   const { addToast } = useToast();
+  const { t } = useLanguage();
 
   const [players, setPlayers] = useState<LeaderboardItem[]>([]);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -29,7 +33,7 @@ export const LeaderboardPage: React.FC = () => {
       setPlayers(data.items);
       setTotalPages(data.totalPages);
     } catch (err) {
-      addToast('Leaderboard reytingini yuklab bo\'lmadi.', 'error');
+      addToast(t('leaderboard.loadError'), 'error');
     } finally {
       setLoading(false);
     }
@@ -46,15 +50,15 @@ export const LeaderboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      
+
       {/* Page Title */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-custom pb-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-display font-black uppercase tracking-wider text-txt-main">
-            Global Leaderboard
+            {t('leaderboard.title')}
           </h1>
           <p className="text-xs font-mono text-txt-muted uppercase tracking-widest">
-            Syvantra platformasidagi eng kuchli professional o'yinchilar
+            {t('leaderboard.subtitle')}
           </p>
         </div>
 
@@ -65,7 +69,7 @@ export const LeaderboardPage: React.FC = () => {
           </span>
           <input
             type="text"
-            placeholder="O'yinchilarni qidirish..."
+            placeholder={t('leaderboard.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-bg-card border border-border-custom focus:border-neon-accent focus:ring-1 focus:ring-neon-accent/30 py-2 pl-10 pr-4 text-xs text-txt-main placeholder-txt-muted/50 focus:outline-none transition-colors rounded-sm font-mono"
@@ -78,13 +82,13 @@ export const LeaderboardPage: React.FC = () => {
         <table className="w-full text-left border-collapse font-sans text-xs min-w-[640px]">
           <thead>
             <tr className="border-b border-border-custom text-[10px] font-mono text-txt-muted uppercase tracking-wider">
-              <th className="py-3 px-4 text-center">Rank</th>
-              <th className="py-3 px-4">O'yinchi</th>
-              <th className="py-3 px-4">ELO balli</th>
-              <th className="py-3 px-4">G'alaba (Winrate)</th>
-              <th className="py-3 px-4">KD Ratsion</th>
-              <th className="py-3 px-4">O'yinlar</th>
-              <th className="py-3 px-4 text-center">Davlat</th>
+              <th className="py-3 px-4 text-center">{t('leaderboard.rank')}</th>
+              <th className="py-3 px-4">{t('leaderboard.player')}</th>
+              <th className="py-3 px-4">{t('leaderboard.elo')}</th>
+              <th className="py-3 px-4">{t('leaderboard.winrate')}</th>
+              <th className="py-3 px-4">{t('leaderboard.kdRatio')}</th>
+              <th className="py-3 px-4">{t('leaderboard.matchesPlayed')}</th>
+              <th className="py-3 px-4 text-center">{t('leaderboard.country')}</th>
             </tr>
           </thead>
           <tbody>
@@ -97,13 +101,13 @@ export const LeaderboardPage: React.FC = () => {
             ) : filteredPlayers.length === 0 ? (
               <tr>
                 <td colSpan={7} className="text-center py-12 text-xs font-mono text-txt-muted uppercase">
-                  O'yinchilar topilmadi.
+                  {t('leaderboard.noPlayers')}
                 </td>
               </tr>
             ) : (
               filteredPlayers.map((player) => {
                 const isMe = player.isCurrentUser || (user && player.nickname.toLowerCase() === user.nickname.toLowerCase());
-                
+
                 // Get style based on rank for top 3 distinction
                 let rankRowStyle = '';
                 if (player.rank === 1) {
@@ -113,7 +117,7 @@ export const LeaderboardPage: React.FC = () => {
                 } else if (player.rank === 3) {
                   rankRowStyle = 'bg-amber-700/[0.04] border-l-4 border-l-amber-700 hover:bg-amber-700/[0.08] font-semibold';
                 } else if (isMe) {
-                  rankRowStyle = 'bg-neon-accent/5 border-l-4 border-l-neon-accent shadow-[inset_0_0_15px_rgba(0,255,252,0.04)] font-semibold';
+                  rankRowStyle = 'bg-neon-accent/5 border-l-4 border-l-neon-accent shadow-[inset_0_0_15px_rgba(255,106,26,0.04)] font-semibold';
                 } else {
                   rankRowStyle = 'hover:bg-txt-muted/5 hover:translate-x-[2px]';
                 }
@@ -145,9 +149,10 @@ export const LeaderboardPage: React.FC = () => {
                     {/* Nickname */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2">
+                        <LevelBadge level={eloToLevel(player.elo)} size="sm" />
                         {isMe && (
                           <span className="px-1.5 py-0.5 text-[8px] font-mono font-black uppercase bg-neon-accent text-bg-main rounded-sm">
-                            Siz
+                            {t('leaderboard.you')}
                           </span>
                         )}
                         <span className="text-txt-main text-xs font-bold hover:text-neon-accent cursor-pointer">
@@ -205,17 +210,17 @@ export const LeaderboardPage: React.FC = () => {
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               className="px-3 py-1.5 border border-border-custom bg-bg-main hover:bg-neon-accent/5 disabled:opacity-30 disabled:hover:bg-transparent text-txt-muted hover:text-txt-main rounded-sm flex items-center gap-1 cursor-pointer"
             >
-              <ChevronLeft className="h-4 w-4" /> Oldingi
+              <ChevronLeft className="h-4 w-4" /> {t('leaderboard.prev')}
             </button>
             <span className="text-txt-muted">
-              Sahifa <span className="text-txt-main font-bold">{currentPage}</span> / {totalPages}
+              {t('leaderboard.page')} <span className="text-txt-main font-bold">{currentPage}</span> / {totalPages}
             </span>
             <button
               disabled={currentPage === totalPages || loading}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               className="px-3 py-1.5 border border-border-custom bg-bg-main hover:bg-neon-accent/5 disabled:opacity-30 disabled:hover:bg-transparent text-txt-muted hover:text-txt-main rounded-sm flex items-center gap-1 cursor-pointer"
             >
-              Keyingi <ChevronRight className="h-4 w-4" />
+              {t('leaderboard.next')} <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         )}

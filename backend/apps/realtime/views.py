@@ -29,6 +29,7 @@ class OverlayMatchDataView(APIView):
                 "deaths": p.deaths,
                 "assists": p.assists,
                 "adr": p.adr,
+                "level": p.user.level if p.user_id else None,
             }
             for p in match.participants.all()
         ]

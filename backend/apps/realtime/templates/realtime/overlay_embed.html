@@ -4,41 +4,121 @@
   <meta charset="utf-8">
   <title>Syvantra Overlay</title>
   <style>
+    @font-face {
+      font-family: 'Rajdhani-fallback';
+      src: local('Rajdhani');
+    }
     html, body {
       margin: 0;
       padding: 0;
       background: transparent;
-      font-family: "Segoe UI", Arial, sans-serif;
-      color: #fff;
+      font-family: "Rajdhani", "Segoe UI", Arial, sans-serif;
+      color: #F5F3F1;
     }
     #overlay {
       display: inline-flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px 22px;
+      background: rgba(5, 5, 5, 0.82);
+      clip-path: polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px));
+      border: 1px solid rgba(255, 106, 26, 0.4);
+      box-shadow: 0 0 24px rgba(255, 106, 26, 0.12);
+      min-width: 420px;
+    }
+    .scoreline {
+      display: flex;
       align-items: center;
-      gap: 16px;
-      padding: 10px 20px;
-      background: rgba(10, 10, 16, 0.72);
-      border-radius: 8px;
-      border: 1px solid rgba(0, 255, 252, 0.4);
-      font-size: 20px;
-      white-space: nowrap;
+      justify-content: center;
+      gap: 20px;
     }
-    .team-score { font-weight: 900; font-size: 28px; }
-    .map-name { font-size: 13px; color: #9aa; text-transform: uppercase; letter-spacing: 1px; }
+    .team-score {
+      font-weight: 900;
+      font-size: 32px;
+      font-variant-numeric: tabular-nums;
+      font-family: "JetBrains Mono", monospace;
+    }
+    .team-score.a { color: #00FF8C; }
+    .team-score.b { color: #FF4B5C; }
+    .map-name {
+      font-size: 13px;
+      color: #8A8482;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 700;
+      text-align: center;
+    }
     .win-prob-bar {
-      width: 160px; height: 6px; background: #333; border-radius: 3px; overflow: hidden;
+      width: 100%;
+      height: 5px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 3px;
+      overflow: hidden;
     }
-    .win-prob-fill { height: 100%; background: #00fffc; }
+    .win-prob-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #FF7A2F, #FF4E00);
+      transition: width 0.6s ease;
+    }
+    .roster {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      font-size: 11px;
+      font-family: "JetBrains Mono", monospace;
+      text-transform: uppercase;
+    }
+    .roster-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .roster-col.b { text-align: right; }
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .roster-col.b .player-row { justify-content: flex-end; }
+    .lvl-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 9px;
+      padding: 1px 5px;
+      color: #050505;
+      background: linear-gradient(135deg, #FF7A2F, #FF4E00);
+      clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%);
+      flex-shrink: 0;
+    }
+    .player-nick { color: #F5F3F1; font-weight: 600; }
   </style>
 </head>
 <body>
   <div id="overlay">
-    <span class="map-name" id="map-name">...</span>
-    <span class="team-score" id="score-a">0</span>
-    <div class="win-prob-bar"><div class="win-prob-fill" id="win-prob-fill" style="width: 50%;"></div></div>
-    <span class="team-score" id="score-b">0</span>
+    <div class="map-name" id="map-name">...</div>
+    <div class="scoreline">
+      <span class="team-score a" id="score-a">0</span>
+      <div style="flex:1; max-width:160px;">
+        <div class="win-prob-bar"><div class="win-prob-fill" id="win-prob-fill" style="width: 50%;"></div></div>
+      </div>
+      <span class="team-score b" id="score-b">0</span>
+    </div>
+    <div class="roster">
+      <div class="roster-col a" id="roster-a"></div>
+      <div class="roster-col b" id="roster-b"></div>
+    </div>
   </div>
   <script>
     const matchId = {{ match_id }};
+
+    function renderPlayer(p) {
+      const lvl = p.level != null ? `<span class="lvl-badge">LVL ${p.level}</span>` : '';
+      return `<div class="player-row">${lvl}<span class="player-nick">${p.nickname}</span></div>`;
+    }
+
     async function refresh() {
       try {
         const res = await fetch(`/api/v1/overlay/matches/${matchId}/`);
@@ -48,6 +128,11 @@
         document.getElementById('score-b').textContent = data.team_b_score;
         const prob = data.win_probability ? data.win_probability.team_a_probability : 0.5;
         document.getElementById('win-prob-fill').style.width = `${Math.round(prob * 100)}%`;
+
+        const teamA = (data.participants || []).filter(p => p.team === 'A');
+        const teamB = (data.participants || []).filter(p => p.team === 'B');
+        document.getElementById('roster-a').innerHTML = teamA.map(renderPlayer).join('');
+        document.getElementById('roster-b').innerHTML = teamB.map(renderPlayer).join('');
       } catch (err) {
         // silent — a transient poll failure shouldn't flash an error onto stream
       }

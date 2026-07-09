@@ -6,6 +6,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { QueueState } from '../types';
 import { useToast } from './ToastContext';
+import { useLanguage } from './LanguageContext';
 import { getAuthToken, WS_BASE_URL } from '../api/client';
 
 interface QueueContextType {
@@ -74,6 +75,7 @@ async function openGameConnectLink(host: string, port: number) {
 
 export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { addToast } = useToast();
+  const { t } = useLanguage();
   const [queue, setQueue] = useState<QueueState>({
     isActive: false,
     timeElapsed: 0,
@@ -119,7 +121,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const startQueue = (mode: string) => {
     const token = getAuthToken();
     if (!token) {
-      addToast('Navbatga turish uchun tizimga kiring.', 'error');
+      addToast(t('system.mustLoginToQueue'), 'error');
       return;
     }
 
@@ -140,7 +142,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     socketRef.current = socket;
 
     socket.onopen = () => {
-      addToast(`${mode} navbatiga qo'shildingiz.`, 'info', 3000);
+      addToast(`${mode} ${t('system.joinedQueue')}`, 'info', 3000);
     };
 
     socket.onmessage = (event) => {
@@ -153,7 +155,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           setServerHost(data.server_host ?? null);
           setServerPort(data.server_port ?? null);
           setMatchFound(true);
-          addToast('MATCH TOPILDI! Jamoangiz shakllantirildi.', 'success', 10000);
+          addToast(t('system.matchFound'), 'success', 10000);
         }
       } catch {
         // ignore malformed frames
@@ -165,7 +167,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
 
     socket.onerror = () => {
-      addToast("Navbat serveriga ulanishda xatolik yuz berdi.", 'error');
+      addToast(t('system.queueConnectError'), 'error');
       setQueue((prev) => ({ ...prev, isActive: false, timeElapsed: 0 }));
     };
   };
@@ -178,17 +180,17 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setMatchedPlayerIds([]);
     setServerHost(null);
     setServerPort(null);
-    addToast('Navbat bekor qilindi.', 'info', 3000);
+    addToast(t('system.queueCancelled'), 'info', 3000);
   };
 
   const acceptMatch = () => {
     setMatchAccepted(true);
     closeSocket();
     if (serverHost && serverPort) {
-      addToast("O'yin qabul qilindi! Serverga ulanmoqda...", 'success', 4000);
+      addToast(t('system.matchAcceptedConnecting'), 'success', 4000);
       openGameConnectLink(serverHost, serverPort);
     } else {
-      addToast("O'yin qabul qilindi, lekin server manzili topilmadi.", 'error', 4000);
+      addToast(t('system.matchAcceptedNoServer'), 'error', 4000);
     }
     setTimeout(() => {
       setQueue((prev) => ({ ...prev, isActive: false, timeElapsed: 0, playersInQueue: 0 }));
@@ -202,7 +204,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const declineMatch = () => {
     stopQueue();
-    addToast("O'yin rad etildi. Navbatdan chetlatildingiz.", 'error', 4000);
+    addToast(t('system.matchDeclined'), 'error', 4000);
   };
 
   return (

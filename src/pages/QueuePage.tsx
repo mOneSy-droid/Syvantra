@@ -6,18 +6,20 @@
 import React, { useState } from 'react';
 import { useQueue } from '../context/QueueContext';
 import { useToast } from '../context/ToastContext';
+import { useLanguage } from '../context/LanguageContext';
 import { Flame, Clock, Radio, Shield, Globe, Users, Play, Square, Settings, Wifi } from 'lucide-react';
 
 export const QueuePage: React.FC = () => {
   const { queue, startQueue, stopQueue, matchFound } = useQueue();
   const { isOnline } = useToast();
-  
+  const { t } = useLanguage();
+
   const [selectedMode, setSelectedMode] = useState<string>('5v5 Competitive');
-  
+
   const gameModes = [
-    { id: '5v5 Competitive', title: '5v5 Competitive', desc: 'Standard tactical esports matchmaking. Map Pool: Active Duty.', icon: Shield, minElo: 1000 },
-    { id: '1v1 Arena', title: '1v1 Aim Arena', desc: 'Settle the score. Fast rounds on custom aim maps.', icon: Flame, minElo: 0 },
-    { id: '2v2 Wingman', title: '2v2 Wingman', desc: 'Cooperative duo combat on downsized bomb sites.', icon: Users, minElo: 800 },
+    { id: '5v5 Competitive', title: t('queue.mode5v5Title'), desc: t('queue.mode5v5Desc'), icon: Shield, minElo: 1000 },
+    { id: '1v1 Arena', title: t('queue.mode1v1Title'), desc: t('queue.mode1v1Desc'), icon: Flame, minElo: 0 },
+    { id: '2v2 Wingman', title: t('queue.mode2v2Title'), desc: t('queue.mode2v2Desc'), icon: Users, minElo: 800 },
   ];
 
   const handleStartQueue = () => {
@@ -35,24 +37,24 @@ export const QueuePage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      
+
       {/* Page Title */}
       <div className="border-b border-border-custom pb-4">
         <h1 className="text-2xl md:text-3xl font-display font-black uppercase tracking-wider text-txt-main">
-          Matchmaking Hub
+          {t('queue.hubTitle')}
         </h1>
         <p className="text-xs font-mono text-txt-muted uppercase tracking-widest">
-          Navbatga turing, munosib raqiblarni toping va reytingingizni oshiring
+          {t('queue.hubSubtitle')}
         </p>
       </div>
 
       {/* Main Grid: Select Mode & Active queue radar */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+
         {/* Left column: Select Game Mode (takes 2 cols) */}
         <div className="lg:col-span-2 space-y-4">
-          <h2 className="text-sm font-mono text-txt-muted uppercase tracking-wider">O'yin rejimini tanlang:</h2>
-          
+          <h2 className="text-sm font-mono text-txt-muted uppercase tracking-wider">{t('queue.selectMode')}</h2>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {gameModes.map((mode) => {
               const Icon = mode.icon;
@@ -63,7 +65,7 @@ export const QueuePage: React.FC = () => {
                   onClick={() => !queue.isActive && setSelectedMode(mode.id)}
                   className={`p-5 bg-bg-card border cursor-pointer transition-all flex flex-col justify-between h-48 angled-top-right ${
                     isSelected
-                      ? 'border-neon-accent bg-neon-accent/5 shadow-[0_0_15px_rgba(0,255,252,0.1)]'
+                      ? 'border-neon-accent bg-neon-accent/5 shadow-[0_0_15px_rgba(255,106,26,0.1)]'
                       : 'border-border-custom hover:border-txt-muted/30'
                   } ${queue.isActive ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
@@ -83,8 +85,8 @@ export const QueuePage: React.FC = () => {
                   </div>
 
                   <div className="flex justify-between items-center text-[9px] font-mono text-txt-muted border-t border-border-custom pt-2 mt-2">
-                    <span>MIN ELO: {mode.minElo}</span>
-                    <span className="text-neon-accent font-bold">READY TO LAUNCH</span>
+                    <span>{t('queue.minElo')} {mode.minElo}</span>
+                    <span className="text-neon-accent font-bold">{t('queue.readyToLaunch')}</span>
                   </div>
                 </div>
               );
@@ -93,23 +95,23 @@ export const QueuePage: React.FC = () => {
 
           {/* Radar & High-tech specifications details */}
           <div className="bg-bg-card border border-border-custom p-5 angled-top-right space-y-4">
-            <h3 className="text-xs font-mono text-txt-muted uppercase tracking-widest">TEXNIK PARAMETRLAR</h3>
+            <h3 className="text-xs font-mono text-txt-muted uppercase tracking-widest">{t('queue.techParams')}</h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center font-mono">
               <div className="bg-bg-main/50 p-3 border border-border-custom rounded-sm">
-                <div className="text-[9px] text-txt-muted uppercase">Ping (Tashkent)</div>
+                <div className="text-[9px] text-txt-muted uppercase">{t('queue.pingLabel')}</div>
                 <div className="text-sm font-bold text-ok mt-1">12 ms</div>
               </div>
               <div className="bg-bg-main/50 p-3 border border-border-custom rounded-sm">
-                <div className="text-[9px] text-txt-muted uppercase">Serverlar holati</div>
-                <div className="text-sm font-bold text-ok mt-1">Hamma Online</div>
+                <div className="text-[9px] text-txt-muted uppercase">{t('queue.serverStatus')}</div>
+                <div className="text-sm font-bold text-ok mt-1">{t('queue.allOnline')}</div>
               </div>
               <div className="bg-bg-main/50 p-3 border border-border-custom rounded-sm">
-                <div className="text-[9px] text-txt-muted uppercase">Tickrate</div>
+                <div className="text-[9px] text-txt-muted uppercase">{t('queue.tickrate')}</div>
                 <div className="text-sm font-bold text-neon-accent mt-1">128 Hz</div>
               </div>
               <div className="bg-bg-main/50 p-3 border border-border-custom rounded-sm">
-                <div className="text-[9px] text-txt-muted uppercase">Anti-Cheat</div>
-                <div className="text-sm font-bold text-neon-accent mt-1">Faol (Active)</div>
+                <div className="text-[9px] text-txt-muted uppercase">{t('queue.anticheat')}</div>
+                <div className="text-sm font-bold text-neon-accent mt-1">{t('queue.active')}</div>
               </div>
             </div>
           </div>
@@ -117,7 +119,7 @@ export const QueuePage: React.FC = () => {
 
         {/* Right column: HUD control terminal (takes 1 col) */}
         <div className="bg-bg-card border border-border-custom p-5 angled-top-right flex flex-col justify-between min-h-[380px] relative overflow-hidden">
-          
+
           {/* Scanning line for high-tech aesthetic */}
           {queue.isActive && (
             <div className="absolute inset-x-0 h-0.5 bg-neon-accent/30 opacity-40 top-0 animate-pulse pointer-events-none" style={{
@@ -131,11 +133,11 @@ export const QueuePage: React.FC = () => {
               <div className="flex items-center gap-1.5">
                 <Radio className={`h-4.5 w-4.5 ${queue.isActive ? 'text-error animate-pulse' : 'text-neon-accent'}`} />
                 <h2 className="text-sm font-display font-black uppercase tracking-wider text-txt-main">
-                  Radar Terminali
+                  {t('queue.radarTerminal')}
                 </h2>
               </div>
               <span className="flex items-center gap-1 text-[9px] font-mono text-txt-muted uppercase">
-                <Wifi className="h-3 w-3 text-ok" /> ONLINE
+                <Wifi className="h-3 w-3 text-ok" /> {t('queue.online')}
               </span>
             </div>
 
@@ -149,27 +151,27 @@ export const QueuePage: React.FC = () => {
 
                 <div className="space-y-1">
                   <div className="text-[10px] text-error uppercase font-bold tracking-widest animate-pulse">
-                    O'yin topish boshlandi (Searching)
+                    {t('queue.searching')}
                   </div>
                   <div className="text-2xl font-black text-txt-main">
                     {formatTime(queue.timeElapsed)}
                   </div>
                   <div className="text-[9px] text-txt-muted uppercase">
-                    Taxminiy kutish vaqti: {formatTime(queue.estimatedTime)}
+                    {t('queue.estimatedWait')} {formatTime(queue.estimatedTime)}
                   </div>
                 </div>
 
                 <div className="p-3 bg-bg-main/50 border border-border-custom rounded-sm text-left text-[11px] space-y-1.5 text-txt-muted">
                   <div className="flex justify-between">
-                    <span>Rejim:</span>
+                    <span>{t('queue.mode')}</span>
                     <span className="text-txt-main font-bold">{queue.selectedGameMode}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Mintaqa:</span>
+                    <span>{t('queue.region')}</span>
                     <span className="text-txt-main">{queue.region}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Faol o'yinchilar:</span>
+                    <span>{t('queue.activePlayers')}</span>
                     <span className="text-neon-accent">{queue.playersInQueue}</span>
                   </div>
                 </div>
@@ -180,10 +182,10 @@ export const QueuePage: React.FC = () => {
                   <Play className="h-8 w-8 text-txt-muted" />
                 </div>
                 <div className="text-xs uppercase">
-                  Navbat faol emas. Boshlash uchun pastdagi tugmani bosing.
+                  {t('queue.inactive')}
                 </div>
                 <p className="text-[10px] text-txt-muted/70 leading-relaxed max-w-[220px] mx-auto uppercase">
-                  * Tizim sizning darajangiz (ELO) bo'yicha eng muvofiq o'yinchilarni saralaydi.
+                  {t('queue.eloHint')}
                 </p>
               </div>
             )}
@@ -195,21 +197,22 @@ export const QueuePage: React.FC = () => {
                 disabled
                 className="w-full py-3 bg-txt-muted/10 border border-border-custom text-txt-muted font-display font-black uppercase tracking-wider text-center rounded-sm cursor-not-allowed"
               >
-                INTERNET ALOQASI YO'Q
+                {t('queue.noInternet')}
               </button>
             ) : queue.isActive ? (
               <button
                 onClick={stopQueue}
                 className="w-full py-3 bg-transparent border border-error hover:bg-error/10 text-error font-display font-black uppercase tracking-wider text-center rounded-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(255,59,78,0.1)] active:scale-[0.98]"
               >
-                <Square className="h-4 w-4" /> NAVBATNI BEKOR QILISH
+                <Square className="h-4 w-4" /> {t('queue.cancelQueue')}
               </button>
             ) : (
               <button
                 onClick={handleStartQueue}
-                className="w-full py-3 bg-neon-accent text-bg-main font-display font-black uppercase tracking-wider text-center rounded-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(0,255,252,0.25)] hover:scale-[1.01] active:scale-[0.99]"
+                style={{ background: 'var(--gradient-accent)' }}
+                className="w-full py-3 text-black font-display font-black uppercase tracking-wider text-center angled-top-right transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_20px_rgba(255,106,26,0.3)] hover:scale-[1.01] active:scale-[0.99]"
               >
-                <Play className="h-4 w-4" /> NAVBATGA TURISH (QUEUE)
+                <Play className="h-4 w-4" /> {t('queue.joinQueue')}
               </button>
             )}
           </div>

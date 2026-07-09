@@ -188,9 +188,9 @@ export async function getPublicProfile(nickname: string): Promise<UserProfile> {
   return request<UserProfile>(`/players/${encodeURIComponent(nickname)}/`);
 }
 
-// Partial self-profile update (currently just steamId — needed to link a
-// Syvantra account to the in-game player for the Premium skin changer).
-export async function updateProfile(patch: { steamId?: string }): Promise<UserProfile> {
+// Partial self-profile update — steamId (Premium skin changer) and
+// preferredLanguage (uz/ru interface language switcher).
+export async function updateProfile(patch: { steamId?: string; preferredLanguage?: 'uz' | 'ru' | 'en' }): Promise<UserProfile> {
   return request<UserProfile>('/auth/me/', { method: 'PATCH', body: JSON.stringify(patch) });
 }
 

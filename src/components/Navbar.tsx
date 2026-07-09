@@ -6,14 +6,18 @@
 import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useQueue } from '../context/QueueContext';
+import { updateProfile } from '../api/client';
 import { Logo } from './Logo';
+import { LevelBadge } from './LevelBadge';
 import { Sun, Moon, LogOut, Menu, X, WifiOff, Shield, Trophy, Activity, Users, Flame, Palette } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
+  const { lang, toggleLang, t } = useLanguage();
   const { user, logout } = useAuth();
   const { isOnline } = useToast();
   const { queue } = useQueue();
@@ -36,22 +40,32 @@ export const Navbar: React.FC = () => {
     navigate('/auth');
   };
 
+  const handleToggleLang = () => {
+    const next = lang === 'uz' ? 'ru' : 'uz';
+    toggleLang();
+    if (user) {
+      updateProfile({ preferredLanguage: next }).catch(() => {
+        // best-effort sync — the local UI language already switched via toggleLang()
+      });
+    }
+  };
+
   const navItems = [
-    { to: '/', label: 'Profil', icon: Shield },
-    { to: '/matches', label: 'Matchlar', icon: Activity },
-    { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
+    { to: '/', label: t('nav.profile'), icon: Shield },
+    { to: '/matches', label: t('nav.matches'), icon: Activity },
+    { to: '/leaderboard', label: t('nav.leaderboard'), icon: Trophy },
     ...(!isMobile ? [
-      { to: '/queue', label: 'Matchmaking', icon: Flame, badge: queue.isActive ? 'LIVE' : null },
-      { to: '/clans', label: 'Klanlar', icon: Users },
-      { to: '/tournaments', label: 'Turnirlar', icon: Trophy },
-      { to: '/skins', label: 'Skinchanger', icon: Palette, badge: user?.isPremium ? null : 'PREMIUM' },
+      { to: '/queue', label: t('nav.matchmaking'), icon: Flame, badge: queue.isActive ? t('nav.live') : null },
+      { to: '/clans', label: t('nav.clans'), icon: Users },
+      { to: '/tournaments', label: t('nav.tournaments'), icon: Trophy },
+      { to: '/skins', label: t('nav.skinchanger'), icon: Palette, badge: user?.isPremium ? null : t('nav.premium') },
     ] : [])
   ];
 
   return (
-    <nav className="bg-bg-card border-b border-border-custom sticky top-0 z-40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20 gap-6">
+    <nav className="sticky top-3 z-40 px-3 sm:px-6">
+      <div className="max-w-7xl mx-auto bg-bg-card/70 backdrop-blur-md border border-border-custom shadow-[0_4px_30px_rgba(0,0,0,0.3)] angled-both">
+        <div className="flex items-center justify-between h-20 gap-6 px-4 sm:px-6 lg:px-8">
 
           {/* Logo */}
           <div className="flex-shrink-0 cursor-pointer" onClick={() => navigate('/')}>
@@ -67,7 +81,7 @@ export const Navbar: React.FC = () => {
                 className={({ isActive }) =>
                   `relative px-3.5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-all rounded-sm ${
                     isActive
-                      ? 'text-neon-accent bg-neon-accent/10 shadow-[inset_0_0_0_1px_rgba(0,255,252,0.2)]'
+                      ? 'text-neon-accent bg-neon-accent/10 shadow-[inset_0_0_0_1px_rgba(255,106,26,0.2)]'
                       : 'text-txt-muted hover:text-txt-main hover:bg-txt-muted/5'
                   }`
                 }
@@ -90,14 +104,14 @@ export const Navbar: React.FC = () => {
             {!isOnline && (
               <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono uppercase bg-error/15 text-error border border-error/30 rounded-sm">
                 <WifiOff className="h-3.5 w-3.5 animate-bounce" />
-                <span>Offline</span>
+                <span>{t('nav.offline')}</span>
               </div>
             )}
 
             {/* Systems status — quiet dot, detail on hover */}
             <div
               className="h-2 w-2 rounded-full bg-ok shadow-[0_0_6px_var(--color-success)] animate-pulse"
-              title="Systems nominal"
+              title={t('nav.systemsNominal')}
             />
 
             {/* Immersive User Widget */}
@@ -108,9 +122,8 @@ export const Navbar: React.FC = () => {
               >
                 <div className="text-right leading-tight">
                   <div className="text-xs font-bold text-txt-main">{user.nickname}</div>
-                  <div className="text-[10px] text-txt-muted flex items-center gap-1 justify-end uppercase tracking-wide">
-                    <span>Lvl {user.stats.level}</span>
-                    <span className="text-border-custom">/</span>
+                  <div className="text-[10px] text-txt-muted flex items-center gap-1.5 justify-end uppercase tracking-wide mt-0.5">
+                    <LevelBadge level={user.stats.level} size="sm" />
                     <span className="text-neon-accent font-bold">{user.stats.elo} ELO</span>
                   </div>
                 </div>
@@ -126,11 +139,20 @@ export const Navbar: React.FC = () => {
               </div>
             )}
 
+            {/* Language Toggle */}
+            <button
+              onClick={handleToggleLang}
+              className="px-2.5 py-2 text-[10px] font-mono font-black text-txt-muted hover:text-neon-accent border border-transparent hover:border-border-custom focus:outline-none rounded-sm transition-colors uppercase tracking-wider"
+              title={lang === 'uz' ? "O'zbekcha" : 'Русский'}
+            >
+              {lang === 'uz' ? 'UZ' : 'RU'}
+            </button>
+
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
               className="p-2.5 text-txt-muted hover:text-neon-accent border border-transparent hover:border-border-custom focus:outline-none rounded-sm transition-colors"
-              title={theme === 'dark' ? 'Yorug\' rejim' : 'Qorong\'i rejim'}
+              title={theme === 'dark' ? t('nav.lightMode') : t('nav.darkMode')}
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -139,7 +161,7 @@ export const Navbar: React.FC = () => {
             <button
               onClick={handleLogout}
               className="p-2.5 text-txt-muted hover:text-error border border-transparent hover:border-error/30 focus:outline-none rounded-sm transition-colors"
-              title="Chiqish"
+              title={t('nav.logout')}
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -148,6 +170,13 @@ export const Navbar: React.FC = () => {
           {/* Mobile menu button */}
           <div className="flex items-center lg:hidden gap-3">
             {!isOnline && <WifiOff className="h-4 w-4 text-error animate-bounce" />}
+
+            <button
+              onClick={handleToggleLang}
+              className="px-2 py-1 text-[10px] font-mono font-black text-txt-muted focus:outline-none rounded-sm uppercase"
+            >
+              {lang === 'uz' ? 'UZ' : 'RU'}
+            </button>
 
             <button
               onClick={toggleTheme}
@@ -222,7 +251,7 @@ export const Navbar: React.FC = () => {
               className="w-full px-4 py-3 text-sm font-display font-semibold uppercase tracking-wider text-error hover:bg-error/5 flex items-center gap-3 rounded-sm"
             >
               <LogOut className="h-4 w-4" />
-              <span>Chiqish</span>
+              <span>{t('nav.logout')}</span>
             </button>
           </div>
         </div>

@@ -6,7 +6,9 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { useLanguage } from './context/LanguageContext';
 import { ToastProvider } from './context/ToastContext';
 import { QueueProvider } from './context/QueueContext';
 import { Layout } from './components/Layout';
@@ -25,13 +27,14 @@ import { NotFoundPage } from './pages/NotFoundPage';
 // Protected Route Guard
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
+  const { t } = useLanguage();
 
   if (loading) {
     return (
       <div className="min-h-screen bg-bg-main text-neon-accent flex flex-col items-center justify-center font-mono gap-3">
         <div className="h-10 w-10 border-4 border-t-transparent border-neon-accent rounded-full animate-spin"></div>
         <span className="uppercase tracking-widest text-xs font-bold animate-pulse">
-          Tizim yuklanmoqda...
+          {t('common.systemLoading')}
         </span>
       </div>
     );
@@ -47,6 +50,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 export default function App() {
   return (
     <ThemeProvider>
+      <LanguageProvider>
       <ToastProvider>
         <AuthProvider>
           <QueueProvider>
@@ -126,6 +130,7 @@ export default function App() {
           </QueueProvider>
         </AuthProvider>
       </ToastProvider>
+      </LanguageProvider>
     </ThemeProvider>
   );
 }
