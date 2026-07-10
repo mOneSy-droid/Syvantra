@@ -124,7 +124,7 @@ export const AuthPage: React.FC = () => {
       {/* Outer framing container */}
       <div className="max-w-md w-full relative z-10">
         {/* Core container card */}
-        <div className="bg-bg-card/90 border border-border-custom p-8 shadow-[0_0_30px_rgba(255,106,26,0.06)] backdrop-blur-md angled-both">
+        <div className="bg-bg-card/90 border border-border-custom p-8 shadow-[0_0_30px_rgba(139,92,246,0.06)] backdrop-blur-md rounded-2xl">
           
           {/* Brand header */}
           <div className="flex flex-col items-center mb-8">
@@ -226,7 +226,7 @@ export const AuthPage: React.FC = () => {
                 type="submit"
                 disabled={loading}
                 style={{ background: loading ? undefined : 'var(--gradient-accent)' }}
-                className="w-full mt-6 py-3 px-4 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_20px_rgba(255,106,26,0.3)] hover:scale-[1.01] active:scale-[0.99] angled-top-right"
+                className="w-full mt-6 py-3 px-4 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_20px_rgba(139,92,246,0.3)] hover:scale-[1.01] active:scale-[0.99] rounded-2xl"
               >
                 {loading ? (
                   <span>{t('common.loading')}</span>
@@ -340,7 +340,7 @@ export const AuthPage: React.FC = () => {
                 type="submit"
                 disabled={loading}
                 style={{ background: loading ? undefined : 'var(--gradient-accent)' }}
-                className="w-full mt-6 py-3 px-4 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_20px_rgba(255,106,26,0.3)] hover:scale-[1.01] active:scale-[0.99] angled-top-right"
+                className="w-full mt-6 py-3 px-4 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_20px_rgba(139,92,246,0.3)] hover:scale-[1.01] active:scale-[0.99] rounded-2xl"
               >
                 {loading ? (
                   <span>{t('common.loading')}</span>

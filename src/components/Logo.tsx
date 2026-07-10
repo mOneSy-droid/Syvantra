@@ -27,8 +27,8 @@ export const Logo: React.FC<LogoProps> = ({ className = '', size = 42, showText 
         >
           <defs>
             <linearGradient id="syvantra-logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FF7A2F" />
-              <stop offset="100%" stopColor="#FF4E00" />
+              <stop offset="0%" stopColor="#7C5CFF" />
+              <stop offset="100%" stopColor="#22D3EE" />
             </linearGradient>
           </defs>
 

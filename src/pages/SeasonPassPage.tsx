@@ -56,7 +56,7 @@ export const SeasonPassPage: React.FC = () => {
             <Trophy className="h-7 w-7 text-neon-accent" /> {t('season.title')}
           </h1>
         </div>
-        <div className="bg-bg-card border border-border-custom p-12 text-center angled-both max-w-md mx-auto space-y-3">
+        <div className="bg-bg-card border border-border-custom p-12 text-center rounded-2xl max-w-md mx-auto space-y-3">
           <div className="w-16 h-16 bg-neon-accent/5 border border-neon-accent/20 rounded-full flex items-center justify-center mx-auto text-neon-accent">
             <Trophy className="h-8 w-8" />
           </div>
@@ -89,11 +89,11 @@ export const SeasonPassPage: React.FC = () => {
       </div>
 
       {/* Progress hero card */}
-      <div className="bg-bg-card border border-border-custom p-6 md:p-8 angled-both relative overflow-hidden">
+      <div className="bg-bg-card border border-border-custom p-6 md:p-8 rounded-2xl relative overflow-hidden">
         <div className="absolute top-0 left-0 right-0 h-1" style={{ background: 'var(--gradient-accent)' }}></div>
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="h-16 w-16 angled-both flex items-center justify-center text-2xl font-display font-black text-black" style={{ background: 'var(--gradient-accent)' }}>
+            <div className="h-16 w-16 rounded-2xl flex items-center justify-center text-2xl font-display font-black text-black" style={{ background: 'var(--gradient-accent)' }}>
               {currentTier}
             </div>
             <div>
@@ -123,7 +123,7 @@ export const SeasonPassPage: React.FC = () => {
               onClick={handleBuyPass}
               disabled={buying}
               style={{ background: buying ? undefined : 'var(--gradient-accent)' }}
-              className="px-5 py-3 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider text-xs angled-top-right hover:scale-[1.02] transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap"
+              className="px-5 py-3 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider text-xs rounded-2xl hover:scale-[1.02] transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap"
             >
               <CreditCard className="h-4 w-4" /> {buying ? t('payments.processing') : t('season.buyPass')}
             </button>
@@ -139,7 +139,7 @@ export const SeasonPassPage: React.FC = () => {
       </div>
 
       {/* Tier ladder */}
-      <div className="bg-bg-card border border-border-custom p-5 angled-top-right overflow-x-auto">
+      <div className="bg-bg-card border border-border-custom p-5 rounded-2xl overflow-x-auto">
         <div className="min-w-[640px] space-y-2">
           <div className="grid grid-cols-[80px_1fr_1fr] gap-4 text-[10px] font-mono text-txt-muted uppercase tracking-wider pb-2 border-b border-border-custom">
             <span>{t('season.tier')}</span>

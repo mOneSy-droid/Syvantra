@@ -101,7 +101,7 @@ export const MatchesPage: React.FC = () => {
 
         {/* Match history list (take 2 cols) */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="bg-bg-card border border-border-custom p-5 angled-top-right">
+          <div className="bg-bg-card border border-border-custom p-5 rounded-2xl">
 
             <div className="space-y-3">
               {loadingList ? (
@@ -118,9 +118,9 @@ export const MatchesPage: React.FC = () => {
                     <div
                       key={item.id}
                       onClick={() => handleSelectMatch(item.id)}
-                      className={`relative bg-bg-main/30 border cursor-pointer transition-all flex items-stretch gap-0 angled-top-right overflow-hidden ${
+                      className={`relative bg-bg-main/30 border cursor-pointer transition-all flex items-stretch gap-0 rounded-2xl overflow-hidden ${
                         isActive
-                          ? 'border-neon-accent bg-neon-accent/5 shadow-[0_0_14px_rgba(255,106,26,0.15)]'
+                          ? 'border-neon-accent bg-neon-accent/5 shadow-[0_0_14px_rgba(139,92,246,0.15)]'
                           : 'border-border-custom hover:border-txt-muted/30 hover:bg-bg-card/40'
                       }`}
                     >
@@ -156,7 +156,7 @@ export const MatchesPage: React.FC = () => {
 
                           <div>
                             <div className="text-[9px] text-txt-muted uppercase">ELO</div>
-                            <span className={`inline-block px-1.5 text-xs font-black angled-top-right ${
+                            <span className={`inline-block px-1.5 text-xs font-black rounded-2xl ${
                               item.eloDiff > 0 ? 'bg-ok/15 text-ok' : 'bg-error/15 text-error'
                             }`}>
                               {item.eloDiff > 0 ? `+${item.eloDiff}` : item.eloDiff}
@@ -203,7 +203,7 @@ export const MatchesPage: React.FC = () => {
         </div>
 
         {/* Right Match detail report card */}
-        <div className="bg-bg-card border border-border-custom p-5 angled-top-right flex flex-col justify-between">
+        <div className="bg-bg-card border border-border-custom p-5 rounded-2xl flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4 border-b border-border-custom pb-3">
               <div className="flex items-center gap-1.5">
@@ -231,7 +231,7 @@ export const MatchesPage: React.FC = () => {
               <div className="space-y-6">
 
                 {/* Score section */}
-                <div className="bg-bg-main border border-border-custom p-4 angled-top-right text-center">
+                <div className="bg-bg-main border border-border-custom p-4 rounded-2xl text-center">
                   <div className="text-[10px] font-mono text-txt-muted uppercase tracking-widest mb-1">{selectedDetail.gameMode}</div>
                   <h3 className="text-xl font-display font-black text-txt-main uppercase tracking-widest">{selectedDetail.mapName}</h3>
                   <div className="text-3xl font-display font-black text-neon-accent my-2 tracking-widest">{selectedDetail.score}</div>

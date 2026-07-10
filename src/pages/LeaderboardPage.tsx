@@ -92,7 +92,7 @@ export const LeaderboardPage: React.FC = () => {
             return (
               <div
                 key={player.nickname}
-                className={`bg-bg-card border border-border-custom p-5 angled-both text-center flex flex-col items-center gap-2 ${
+                className={`bg-bg-card border border-border-custom p-5 rounded-2xl text-center flex flex-col items-center gap-2 ${
                   rank === 1 ? 'sm:order-2 sm:-translate-y-3 shadow-[0_0_20px_rgba(250,204,21,0.1)]' : rank === 2 ? 'sm:order-1' : 'sm:order-3'
                 }`}
               >
@@ -114,7 +114,7 @@ export const LeaderboardPage: React.FC = () => {
       )}
 
       {/* Leaderboard Table Card */}
-      <div className="bg-bg-card border border-border-custom p-5 angled-top-right shadow-[0_4px_20px_rgba(0,0,0,0.15)] overflow-x-auto">
+      <div className="bg-bg-card border border-border-custom p-5 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.15)] overflow-x-auto">
         <table className="w-full text-left border-collapse font-sans text-xs min-w-[640px]">
           <thead>
             <tr className="border-b border-border-custom text-[10px] font-mono text-txt-muted uppercase tracking-wider">
@@ -153,7 +153,7 @@ export const LeaderboardPage: React.FC = () => {
                 } else if (player.rank === 3) {
                   rankRowStyle = 'bg-amber-700/[0.04] border-l-4 border-l-amber-700 hover:bg-amber-700/[0.08] font-semibold';
                 } else if (isMe) {
-                  rankRowStyle = 'bg-neon-accent/5 border-l-4 border-l-neon-accent shadow-[inset_0_0_15px_rgba(255,106,26,0.04)] font-semibold';
+                  rankRowStyle = 'bg-neon-accent/5 border-l-4 border-l-neon-accent shadow-[inset_0_0_15px_rgba(139,92,246,0.04)] font-semibold';
                 } else {
                   rankRowStyle = 'hover:bg-txt-muted/5 hover:translate-x-[2px]';
                 }

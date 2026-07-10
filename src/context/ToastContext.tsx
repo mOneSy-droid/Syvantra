@@ -84,7 +84,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto p-4 shadow-lg border text-sm font-sans flex justify-between items-start transition-all duration-300 transform translate-y-0 opacity-100 angled-top-right ${
+            className={`pointer-events-auto p-4 shadow-lg border text-sm font-sans flex justify-between items-start transition-all duration-300 transform translate-y-0 opacity-100 rounded-2xl ${
               toast.type === 'success'
                 ? 'bg-bg-card border-ok text-ok'
                 : toast.type === 'error'
@@ -96,7 +96,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 ? '0 0 10px rgba(0, 255, 140, 0.15)'
                 : toast.type === 'error'
                 ? '0 0 10px rgba(255, 75, 92, 0.15)'
-                : '0 0 10px rgba(255, 106, 26, 0.15)'
+                : '0 0 10px rgba(139, 92, 246, 0.15)'
             }}
           >
             <span className="flex-1 pr-3">{toast.message}</span>

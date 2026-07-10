@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { useQueue } from '../context/QueueContext';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -97,12 +98,14 @@ export const QueuePage: React.FC = () => {
               const Icon = mode.icon;
               const isSelected = selectedMode === mode.id;
               return (
-                <div
+                <motion.div
                   key={mode.id}
                   onClick={() => !queue.isActive && setSelectedMode(mode.id)}
-                  className={`p-5 bg-bg-card border cursor-pointer transition-all flex flex-col justify-between h-48 angled-top-right ${
+                  whileHover={!queue.isActive ? { y: -3 } : undefined}
+                  animate={isSelected ? { scale: 1.02 } : { scale: 1 }}
+                  className={`p-5 bg-bg-card border cursor-pointer transition-colors flex flex-col justify-between h-48 rounded-2xl ${
                     isSelected
-                      ? 'border-neon-accent bg-neon-accent/5 shadow-[0_0_15px_rgba(255,106,26,0.1)]'
+                      ? 'border-neon-accent bg-neon-accent/5 shadow-[0_0_15px_rgba(139,92,246,0.1)]'
                       : 'border-border-custom hover:border-txt-muted/30'
                   } ${queue.isActive ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
@@ -125,13 +128,13 @@ export const QueuePage: React.FC = () => {
                     <span>{t('queue.minElo')} {mode.minElo}</span>
                     <span className="text-neon-accent font-bold">{t('queue.readyToLaunch')}</span>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
 
           {/* Radar & High-tech specifications details */}
-          <div className="bg-bg-card border border-border-custom p-5 angled-top-right space-y-4">
+          <div className="bg-bg-card border border-border-custom p-5 rounded-2xl space-y-4">
             <h3 className="text-xs font-mono text-txt-muted uppercase tracking-widest">{t('queue.techParams')}</h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center font-mono">
               <div className="bg-bg-main/50 p-3 border border-border-custom rounded-sm">
@@ -155,7 +158,7 @@ export const QueuePage: React.FC = () => {
         </div>
 
         {/* Right column: HUD control terminal (takes 1 col) */}
-        <div className="bg-bg-card border border-border-custom p-5 angled-top-right flex flex-col justify-between min-h-[380px] relative overflow-hidden">
+        <div className="bg-bg-card border border-border-custom p-5 rounded-2xl flex flex-col justify-between min-h-[380px] relative overflow-hidden">
 
           {/* Scanning line for high-tech aesthetic */}
           {queue.isActive && (
@@ -180,10 +183,26 @@ export const QueuePage: React.FC = () => {
 
             {queue.isActive ? (
               <div className="text-center py-6 space-y-4 font-mono">
-                {/* Searching radar animation */}
-                <div className="relative h-28 w-28 mx-auto flex items-center justify-center border-2 border-dashed border-error/30 rounded-full animate-spin">
-                  <div className="h-20 w-20 border-2 border-dotted border-error/50 rounded-full animate-ping"></div>
-                  <div className="absolute h-3 w-3 bg-error rounded-full top-2 left-6"></div>
+                {/* Searching radar animation — concentric pulse rings expanding/fading */}
+                <div className="relative h-28 w-28 mx-auto flex items-center justify-center">
+                  {[0, 0.6, 1.2].map((delay) => (
+                    <motion.div
+                      key={delay}
+                      className="absolute inset-0 rounded-full border-2"
+                      style={{ borderColor: 'var(--color-accent)' }}
+                      initial={{ scale: 0.5, opacity: 0.7 }}
+                      animate={{ scale: 1.4, opacity: 0 }}
+                      transition={{ duration: 1.8, repeat: Infinity, delay, ease: 'easeOut' }}
+                    />
+                  ))}
+                  <motion.div
+                    animate={{ scale: [1, 1.12, 1] }}
+                    transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+                    className="h-12 w-12 rounded-full flex items-center justify-center"
+                    style={{ background: 'var(--gradient-accent)' }}
+                  >
+                    <Flame className="h-6 w-6 text-white" />
+                  </motion.div>
                 </div>
 
                 <div className="space-y-1">
@@ -247,7 +266,7 @@ export const QueuePage: React.FC = () => {
               <button
                 onClick={handleStartQueue}
                 style={{ background: 'var(--gradient-accent)' }}
-                className="w-full py-3 text-black font-display font-black uppercase tracking-wider text-center angled-top-right transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_20px_rgba(255,106,26,0.3)] hover:scale-[1.01] active:scale-[0.99]"
+                className="w-full py-3 text-black font-display font-black uppercase tracking-wider text-center rounded-2xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_20px_rgba(139,92,246,0.3)] hover:scale-[1.01] active:scale-[0.99]"
               >
                 <Play className="h-4 w-4" /> {t('queue.joinQueue')}
               </button>
@@ -260,7 +279,7 @@ export const QueuePage: React.FC = () => {
 
       {/* Party panel: invite friends, queue together (same team guaranteed server-side) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-bg-card border border-border-custom p-5 angled-top-right space-y-4">
+        <div className="lg:col-span-2 bg-bg-card border border-border-custom p-5 rounded-2xl space-y-4">
           <div className="flex items-center justify-between border-b border-border-custom pb-3">
             <h2 className="text-sm font-display font-black uppercase tracking-wider text-txt-main flex items-center gap-1.5">
               <Users className="h-4.5 w-4.5 text-neon-accent" /> {t('party.partyTitle')}
@@ -276,7 +295,7 @@ export const QueuePage: React.FC = () => {
               <button
                 onClick={createMyParty}
                 style={{ background: 'var(--gradient-accent)' }}
-                className="px-3 py-1.5 text-[10px] font-mono font-black uppercase tracking-wider text-black angled-top-right hover:scale-[1.02] transition-all flex items-center gap-1 cursor-pointer"
+                className="px-3 py-1.5 text-[10px] font-mono font-black uppercase tracking-wider text-black rounded-2xl hover:scale-[1.02] transition-all flex items-center gap-1 cursor-pointer"
               >
                 <UserPlus className="h-3.5 w-3.5" /> {t('party.createParty')}
               </button>
@@ -338,7 +357,7 @@ export const QueuePage: React.FC = () => {
         </div>
 
         {/* Mini party chat */}
-        <div className="bg-bg-card border border-border-custom p-5 angled-top-right flex flex-col justify-between min-h-[280px]">
+        <div className="bg-bg-card border border-border-custom p-5 rounded-2xl flex flex-col justify-between min-h-[280px]">
           <div className="flex-1 overflow-y-auto space-y-2 mb-3 max-h-52">
             {!party ? (
               <p className="text-[10px] font-mono text-txt-muted/60 uppercase text-center py-8">{t('party.noParty')}</p>

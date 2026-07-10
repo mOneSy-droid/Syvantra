@@ -24,13 +24,18 @@ class UserProfileSerializer(serializers.ModelSerializer):
     # settable by the user themselves (granted only via admin action /
     # a real payment webhook, see apps.moderation.admin / apps.payments).
     is_premium = serializers.BooleanField(read_only=True)
+    # Read-only: an uploaded `avatar` file takes priority over a legacy
+    # pasted `avatar_url`. Changing either now only happens through
+    # ProfileEditView's once-per-30-days self-edit flow, not here.
+    avatar_url = serializers.SerializerMethodField()
+    last_profile_edit_at = serializers.DateTimeField(read_only=True)
 
     class Meta:
         model = User
         fields = [
             "id", "email", "nickname", "avatar_url", "country",
             "clans", "stats", "joined_date", "is_online", "preferred_language",
-            "steam_id", "is_premium",
+            "steam_id", "is_premium", "last_profile_edit_at",
         ]
         extra_kwargs = {
             "steam_id": {"required": False, "allow_null": True, "allow_blank": True},
@@ -51,6 +56,13 @@ class UserProfileSerializer(serializers.ModelSerializer):
 
     def get_id(self, obj):
         return str(obj.pk)
+
+    def get_avatar_url(self, obj):
+        if obj.avatar:
+            request = self.context.get("request")
+            url = obj.avatar.url
+            return request.build_absolute_uri(url) if request else url
+        return obj.avatar_url
 
     def get_email(self, obj):
         return obj.email
@@ -126,6 +138,29 @@ class RegisterSerializer(serializers.Serializer):
             if referrer:
                 Referral.objects.create(referrer=referrer, referred_user=user)
         return user
+
+
+class ProfileEditSerializer(serializers.Serializer):
+    """PATCH /auth/me/profile-edit/ — nickname + avatar together, as the
+    one self-service "edit profile" action (spec: "1 oyda 1 marta
+    o'zgartira olsin"). The 30-day cooldown itself is enforced in the view
+    (needs `request.user.last_profile_edit_at`, not just field validation).
+    """
+
+    nickname = serializers.CharField(max_length=20, required=False)
+    avatar = serializers.ImageField(required=False)
+
+    def validate_nickname(self, value):
+        validate_nickname(value)
+        user = self.context["request"].user
+        if User.objects.filter(nickname__iexact=value).exclude(pk=user.pk).exists():
+            raise serializers.ValidationError(_("Bu nickname band."))
+        return value
+
+    def validate(self, attrs):
+        if not attrs.get("nickname") and not attrs.get("avatar"):
+            raise serializers.ValidationError(_("Hech narsa o'zgartirilmadi — nickname yoki rasm kiriting."))
+        return attrs
 
 
 class LoginSerializer(serializers.Serializer):

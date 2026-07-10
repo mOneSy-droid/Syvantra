@@ -13,9 +13,11 @@ import { ToastProvider } from './context/ToastContext';
 import { QueueProvider } from './context/QueueContext';
 import { PartyProvider } from './context/PartyContext';
 import { Layout } from './components/Layout';
+import { SplashScreen } from './components/SplashScreen';
 
 // Pages
 import { AuthPage } from './pages/AuthPage';
+import { HomePage } from './pages/HomePage';
 import { ProfilePage } from './pages/ProfilePage';
 import { MatchesPage } from './pages/MatchesPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
@@ -52,6 +54,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 
 export default function App() {
   return (
+    <SplashScreen>
     <ThemeProvider>
       <LanguageProvider>
       <ToastProvider>
@@ -67,6 +70,14 @@ export default function App() {
                 {/* Secure Esports Routing Pages */}
                 <Route
                   path="/"
+                  element={
+                    <ProtectedRoute>
+                      <HomePage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/profile"
                   element={
                     <ProtectedRoute>
                       <ProfilePage />
@@ -153,5 +164,6 @@ export default function App() {
       </ToastProvider>
       </LanguageProvider>
     </ThemeProvider>
+    </SplashScreen>
   );
 }

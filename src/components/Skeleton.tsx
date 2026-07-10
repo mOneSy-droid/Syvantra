@@ -16,7 +16,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({ className = '', type = 'line
     switch (type) {
       case 'card':
         return (
-          <div className={`p-5 bg-bg-card border border-border-custom angled-top-right animate-pulse flex flex-col gap-4 ${className}`}>
+          <div className={`p-5 bg-bg-card border border-border-custom rounded-2xl animate-pulse flex flex-col gap-4 ${className}`}>
             <div className="h-6 w-1/3 bg-txt-muted/20 rounded-sm"></div>
             <div className="h-10 w-2/3 bg-txt-muted/15 rounded-sm"></div>
             <div className="h-4 w-full bg-txt-muted/10 rounded-sm"></div>
@@ -35,7 +35,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({ className = '', type = 'line
         );
       case 'profile':
         return (
-          <div className={`p-6 bg-bg-card border border-border-custom angled-both animate-pulse flex flex-col md:flex-row items-center gap-6 ${className}`}>
+          <div className={`p-6 bg-bg-card border border-border-custom rounded-2xl animate-pulse flex flex-col md:flex-row items-center gap-6 ${className}`}>
             <div className="h-24 w-24 rounded-sm bg-txt-muted/20 flex-shrink-0"></div>
             <div className="flex-1 flex flex-col gap-3 w-full">
               <div className="h-8 w-1/4 bg-txt-muted/15 rounded-sm"></div>

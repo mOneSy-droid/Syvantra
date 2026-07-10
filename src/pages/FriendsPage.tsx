@@ -45,7 +45,7 @@ export const FriendsPage: React.FC = () => {
       </div>
 
       {/* Add friend */}
-      <div className="bg-bg-card border border-border-custom p-5 angled-top-right">
+      <div className="bg-bg-card border border-border-custom p-5 rounded-2xl">
         <h2 className="text-sm font-display font-black uppercase tracking-wider text-txt-main mb-3">
           {t('party.addFriend')}
         </h2>
@@ -61,7 +61,7 @@ export const FriendsPage: React.FC = () => {
             type="submit"
             disabled={sending}
             style={{ background: sending ? undefined : 'var(--gradient-accent)' }}
-            className="px-5 py-2.5 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider text-xs angled-top-right hover:scale-[1.02] transition-all flex items-center gap-2 cursor-pointer"
+            className="px-5 py-2.5 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider text-xs rounded-2xl hover:scale-[1.02] transition-all flex items-center gap-2 cursor-pointer"
           >
             <Send className="h-4 w-4" /> {t('party.send')}
           </button>
@@ -70,7 +70,7 @@ export const FriendsPage: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Incoming requests */}
-        <div className="bg-bg-card border border-border-custom p-5 angled-top-right">
+        <div className="bg-bg-card border border-border-custom p-5 rounded-2xl">
           <h2 className="text-sm font-display font-black uppercase tracking-wider text-txt-main mb-3">
             {t('party.incomingRequests')}
           </h2>
@@ -104,7 +104,7 @@ export const FriendsPage: React.FC = () => {
         </div>
 
         {/* Friends list */}
-        <div className="bg-bg-card border border-border-custom p-5 angled-top-right">
+        <div className="bg-bg-card border border-border-custom p-5 rounded-2xl">
           <h2 className="text-sm font-display font-black uppercase tracking-wider text-txt-main mb-3">
             {t('party.friendsList')}
           </h2>

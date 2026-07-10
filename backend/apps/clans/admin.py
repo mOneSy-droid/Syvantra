@@ -3,7 +3,7 @@ from django.contrib import admin
 from apps.moderation.models import AuditLog
 from apps.moderation.services import write_audit_log
 
-from .models import Clan, ClanMembership
+from .models import Clan, ClanChallenge, ClanJoinRequest, ClanMembership
 
 
 class ClanMembershipInline(admin.TabularInline):
@@ -40,3 +40,35 @@ class ClanAdmin(admin.ModelAdmin):
                 affected_user=clan.owner, change_message="Unverified clan",
             )
         self.message_user(request, f"{len(clans)} clan(s) unverified.")
+
+
+@admin.register(ClanJoinRequest)
+class ClanJoinRequestAdmin(admin.ModelAdmin):
+    """Read-only — decided exclusively through the leader accept/reject
+    API (apps.clans.views.ClanJoinRequestViewSet), not admin edits."""
+
+    list_display = ("user", "clan", "status", "created_at", "decided_at", "decided_by")
+    list_filter = ("status",)
+    search_fields = ("user__nickname", "clan__tag", "clan__name")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(ClanChallenge)
+class ClanChallengeAdmin(admin.ModelAdmin):
+    """Read-only — decided exclusively through the opponent leader's
+    accept/decline API (apps.clans.views.ClanChallengeViewSet)."""
+
+    list_display = ("challenger_clan", "opponent_clan", "status", "created_at", "decided_at", "resulting_match")
+    list_filter = ("status",)
+    search_fields = ("challenger_clan__tag", "opponent_clan__tag")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

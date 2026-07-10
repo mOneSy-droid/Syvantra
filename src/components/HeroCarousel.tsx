@@ -32,7 +32,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ banners }) => {
   const banner = banners[Math.min(active, banners.length - 1)];
 
   const content = (
-    <div className="relative w-full h-48 sm:h-60 md:h-72 angled-both overflow-hidden border border-border-custom">
+    <div className="relative w-full h-48 sm:h-60 md:h-72 rounded-2xl overflow-hidden border border-border-custom">
       {banners.map((b, idx) => (
         <img
           key={b.id}

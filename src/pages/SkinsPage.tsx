@@ -109,7 +109,7 @@ export const SkinsPage: React.FC = () => {
       </div>
 
       {!isPremium ? (
-        <div className="bg-bg-card border border-border-custom p-10 text-center angled-both max-w-lg mx-auto space-y-4">
+        <div className="bg-bg-card border border-border-custom p-10 text-center rounded-2xl max-w-lg mx-auto space-y-4">
           <div className="w-16 h-16 bg-neon-accent/5 border border-neon-accent/20 rounded-full flex items-center justify-center mx-auto text-neon-accent">
             <Lock className="h-8 w-8" />
           </div>
@@ -126,7 +126,7 @@ export const SkinsPage: React.FC = () => {
                 onClick={() => handleBuyPremium('payme')}
                 disabled={buying !== null}
                 style={{ background: buying ? undefined : 'var(--gradient-accent)' }}
-                className="px-5 py-2.5 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider text-xs angled-top-right hover:scale-[1.02] transition-all flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2.5 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider text-xs rounded-2xl hover:scale-[1.02] transition-all flex items-center gap-2 cursor-pointer"
               >
                 <CreditCard className="h-4 w-4" /> {buying === 'payme' ? t('payments.processing') : 'Payme'}
               </button>
@@ -134,7 +134,7 @@ export const SkinsPage: React.FC = () => {
                 onClick={() => handleBuyPremium('click')}
                 disabled={buying !== null}
                 style={{ background: buying ? undefined : 'var(--gradient-accent)' }}
-                className="px-5 py-2.5 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider text-xs angled-top-right hover:scale-[1.02] transition-all flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2.5 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider text-xs rounded-2xl hover:scale-[1.02] transition-all flex items-center gap-2 cursor-pointer"
               >
                 <CreditCard className="h-4 w-4" /> {buying === 'click' ? t('payments.processing') : 'Click'}
               </button>
@@ -144,7 +144,7 @@ export const SkinsPage: React.FC = () => {
       ) : loading ? (
         <Skeleton type="card" count={3} />
       ) : !user?.steamId ? (
-        <div className="bg-bg-card border border-border-custom p-8 angled-top-right max-w-lg space-y-4">
+        <div className="bg-bg-card border border-border-custom p-8 rounded-2xl max-w-lg space-y-4">
           <div className="flex items-center gap-3">
             <Server className="h-6 w-6 text-neon-accent" />
             <h3 className="text-sm font-display font-black uppercase tracking-wider text-txt-main">
@@ -191,7 +191,7 @@ export const SkinsPage: React.FC = () => {
                         disabled={pickingWeapon === weapon}
                         className={`relative p-4 bg-bg-card border text-left transition-all rounded-sm cursor-pointer disabled:opacity-50 disabled:cursor-wait ${
                           isSelected
-                            ? 'border-neon-accent shadow-[0_0_15px_rgba(255,106,26,0.15)]'
+                            ? 'border-neon-accent shadow-[0_0_15px_rgba(139,92,246,0.15)]'
                             : 'border-border-custom hover:border-neon-accent/40'
                         }`}
                       >

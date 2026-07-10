@@ -1,12 +1,24 @@
+import base64
+from datetime import timedelta
+
 from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.urls import reverse
+from django.utils import timezone
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from rest_framework import status
 from rest_framework.test import APITestCase
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import BannedNickname, User
 from .validators import validate_nickname
+
+# Smallest possible valid PNG (1x1 transparent pixel) — enough for
+# ImageField's Pillow-backed content validation without a real asset.
+TINY_PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+)
 
 
 class RegistrationTests(APITestCase):
@@ -273,3 +285,69 @@ class Admin2FABootstrapTests(APITestCase):
 
         otp_site = OTPAdminSite("otpadmin_test")
         self.assertFalse(otp_site.has_permission(request))
+
+
+class ProfileEditTests(APITestCase):
+    """PATCH /auth/me/profile-edit/ — nickname + avatar self-edit, once
+    every 30 days (spec: "1 oyda 1 marta o'zgartira olsin")."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="editme@test.com", nickname="OriginalNick", password="StrongPass123",
+        )
+        token = str(RefreshToken.for_user(self.user).access_token)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+
+    def test_can_change_nickname_when_never_edited_before(self):
+        response = self.client.patch(
+            reverse("auth-me-profile-edit"), {"nickname": "NewNickname"}, format="multipart",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.nickname, "NewNickname")
+        self.assertIsNotNone(self.user.last_profile_edit_at)
+
+    def test_can_upload_avatar(self):
+        avatar = SimpleUploadedFile("avatar.png", TINY_PNG, content_type="image/png")
+        response = self.client.patch(
+            reverse("auth-me-profile-edit"), {"avatar": avatar}, format="multipart",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertTrue(bool(self.user.avatar))
+        self.assertIn(self.user.avatar.url, response.json()["avatarUrl"])
+
+    def test_second_edit_within_30_days_is_rejected(self):
+        first = self.client.patch(
+            reverse("auth-me-profile-edit"), {"nickname": "FirstChange"}, format="multipart",
+        )
+        self.assertEqual(first.status_code, 200)
+
+        second = self.client.patch(
+            reverse("auth-me-profile-edit"), {"nickname": "SecondChange"}, format="multipart",
+        )
+        self.assertEqual(second.status_code, 429)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.nickname, "FirstChange")
+
+    def test_edit_allowed_again_after_30_days(self):
+        self.user.last_profile_edit_at = timezone.now() - timedelta(days=31)
+        self.user.save(update_fields=["last_profile_edit_at"])
+
+        response = self.client.patch(
+            reverse("auth-me-profile-edit"), {"nickname": "AfterCooldown"}, format="multipart",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.nickname, "AfterCooldown")
+
+    def test_rejects_nickname_already_taken(self):
+        User.objects.create_user(email="other@test.com", nickname="TakenNick", password="StrongPass123")
+        response = self.client.patch(
+            reverse("auth-me-profile-edit"), {"nickname": "TakenNick"}, format="multipart",
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_rejects_empty_payload(self):
+        response = self.client.patch(reverse("auth-me-profile-edit"), {}, format="multipart")
+        self.assertEqual(response.status_code, 400)

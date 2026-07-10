@@ -30,6 +30,7 @@ export interface UserProfile {
   isPremium: boolean;
   steamId: string | null;
   preferredLanguage: 'uz' | 'ru' | 'en';
+  lastProfileEditAt: string | null;
 }
 
 export interface WeaponSkin {
@@ -112,7 +113,41 @@ export interface Clan {
   memberCount: number;
   points: number;
   leader: string;
+  ownerId: string;
   description: string;
+}
+
+export interface ClanJoinRequest {
+  id: number;
+  clan: number;
+  clanTag: string;
+  clanName: string;
+  user: string;
+  nickname: string;
+  elo: number;
+  status: 'pending' | 'accepted' | 'rejected';
+  createdAt: string;
+}
+
+export interface ClanChallenge {
+  id: number;
+  challengerClan: number;
+  challengerTag: string;
+  challengerName: string;
+  opponentClan: number;
+  opponentTag: string;
+  opponentName: string;
+  status: 'pending' | 'accepted' | 'declined';
+  createdAt: string;
+  resultingMatch: number | null;
+}
+
+export interface ClanChallengeAcceptResult {
+  detail: string;
+  matchId: number;
+  mapName: string;
+  serverHost: string | null;
+  serverPort: number | null;
 }
 
 export interface Tournament {

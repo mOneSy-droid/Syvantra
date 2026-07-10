@@ -51,7 +51,15 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     country = models.CharField(max_length=2, blank=True, default="")
     avatar_url = models.URLField(blank=True, default="")
+    avatar = models.ImageField(
+        upload_to="avatars/", blank=True,
+        help_text="Self-service upload via PATCH /auth/me/profile-edit/ — takes priority over avatar_url when set.",
+    )
     is_online = models.BooleanField(default=False)
+    last_profile_edit_at = models.DateTimeField(
+        null=True, blank=True,
+        help_text="Stamped by ProfileEditView — gates the once-per-30-days nickname/avatar self-edit.",
+    )
 
     class Language(models.TextChoices):
         UZBEK = "uz", "Uzbek"

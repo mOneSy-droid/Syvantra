@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Clan, ClanMembership
+from .models import Clan, ClanChallenge, ClanJoinRequest, ClanMembership
 
 
 class ClanSerializer(serializers.ModelSerializer):
@@ -25,3 +25,31 @@ class ClanMembershipSerializer(serializers.ModelSerializer):
         model = ClanMembership
         fields = ["id", "user", "nickname", "elo", "role", "joined_at"]
         read_only_fields = ["user", "role"]
+
+
+class ClanJoinRequestSerializer(serializers.ModelSerializer):
+    nickname = serializers.CharField(source="user.nickname", read_only=True)
+    elo = serializers.IntegerField(source="user.elo_rating", read_only=True)
+    clan_tag = serializers.CharField(source="clan.tag", read_only=True)
+    clan_name = serializers.CharField(source="clan.name", read_only=True)
+
+    class Meta:
+        model = ClanJoinRequest
+        fields = ["id", "clan", "clan_tag", "clan_name", "user", "nickname", "elo", "status", "created_at"]
+        read_only_fields = ["user", "status"]
+
+
+class ClanChallengeSerializer(serializers.ModelSerializer):
+    challenger_tag = serializers.CharField(source="challenger_clan.tag", read_only=True)
+    challenger_name = serializers.CharField(source="challenger_clan.name", read_only=True)
+    opponent_tag = serializers.CharField(source="opponent_clan.tag", read_only=True)
+    opponent_name = serializers.CharField(source="opponent_clan.name", read_only=True)
+
+    class Meta:
+        model = ClanChallenge
+        fields = [
+            "id", "challenger_clan", "challenger_tag", "challenger_name",
+            "opponent_clan", "opponent_tag", "opponent_name",
+            "status", "created_at", "resulting_match",
+        ]
+        read_only_fields = ["status", "resulting_match"]

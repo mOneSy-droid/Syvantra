@@ -1,11 +1,13 @@
 import base64
 import urllib.parse
+from datetime import timedelta
 
 from django.contrib.auth import authenticate
-from django.utils import translation
+from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from rest_framework import generics, permissions, status
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -16,12 +18,15 @@ from .captcha import verify_captcha
 from .models import User
 from .serializers import (
     LoginSerializer,
+    ProfileEditSerializer,
     PublicUserProfileSerializer,
     RegisterSerializer,
     TwoFactorConfirmSerializer,
     TwoFactorSetupResponseSerializer,
     UserProfileSerializer,
 )
+
+PROFILE_EDIT_COOLDOWN_DAYS = 30
 
 
 def _issue_token_payload(user: User) -> dict:
@@ -92,6 +97,40 @@ class MeView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class ProfileEditView(generics.GenericAPIView):
+    """PATCH /auth/me/profile-edit/ — the one self-service nickname/avatar
+    edit, limited to once every 30 days (spec: "1 oyda 1 marta o'zgartira
+    olsin"). Deliberately separate from MeView (which handles the other,
+    unlimited profile fields like country/preferred_language)."""
+
+    serializer_class = ProfileEditSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def patch(self, request, *args, **kwargs):
+        user = request.user
+        if user.last_profile_edit_at:
+            elapsed = timezone.now() - user.last_profile_edit_at
+            if elapsed < timedelta(days=PROFILE_EDIT_COOLDOWN_DAYS):
+                remaining_days = PROFILE_EDIT_COOLDOWN_DAYS - elapsed.days
+                return Response(
+                    {"detail": _("Profilni faqat 30 kunda bir marta o'zgartirish mumkin. Yana %(days)s kun qoldi.") % {"days": remaining_days}},
+                    status=429,
+                )
+
+        serializer = self.get_serializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+
+        if "nickname" in serializer.validated_data:
+            user.nickname = serializer.validated_data["nickname"]
+        if "avatar" in serializer.validated_data:
+            user.avatar = serializer.validated_data["avatar"]
+        user.last_profile_edit_at = timezone.now()
+        user.save(update_fields=["nickname", "avatar", "last_profile_edit_at"])
+
+        return Response(UserProfileSerializer(user, context={"request": request}).data)
 
 
 class PublicProfileView(generics.RetrieveAPIView):

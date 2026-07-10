@@ -34,7 +34,7 @@ export const NotFoundPage: React.FC = () => {
 
       <button
         onClick={() => navigate('/')}
-        className="py-2.5 px-6 bg-neon-accent text-bg-main font-display font-black uppercase tracking-wider transition-all hover:scale-[1.02] flex items-center gap-2 cursor-pointer shadow-[0_0_12px_rgba(255,106,26,0.15)]"
+        className="py-2.5 px-6 bg-neon-accent text-bg-main font-display font-black uppercase tracking-wider transition-all hover:scale-[1.02] flex items-center gap-2 cursor-pointer shadow-[0_0_12px_rgba(139,92,246,0.15)]"
       >
         <ArrowLeft className="h-4 w-4" /> {t('notFound.backButton')}
       </button>

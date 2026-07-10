@@ -22,6 +22,9 @@ import {
   Highlight,
   InvoiceResult,
   Transaction,
+  ClanJoinRequest,
+  ClanChallenge,
+  ClanChallengeAcceptResult,
 } from '../types';
 
 // API_BASE_URL variable with fallback
@@ -89,7 +92,12 @@ function extractErrorMessage(errBody: any, fallback: string): string {
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getAuthToken();
   const headers = new Headers(options.headers || {});
-  headers.set('Content-Type', 'application/json');
+  // FormData bodies (multipart file uploads) must let the browser set its
+  // own Content-Type with the multipart boundary — forcing JSON here would
+  // send an unparsable body.
+  if (!(options.body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json');
+  }
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
   }
@@ -201,6 +209,15 @@ export async function getPublicProfile(nickname: string): Promise<UserProfile> {
 // preferredLanguage (uz/ru interface language switcher).
 export async function updateProfile(patch: { steamId?: string; preferredLanguage?: 'uz' | 'ru' | 'en' }): Promise<UserProfile> {
   return request<UserProfile>('/auth/me/', { method: 'PATCH', body: JSON.stringify(patch) });
+}
+
+// Nickname/avatar self-edit — once every 30 days (spec: "1 oyda 1 marta
+// o'zgartira olsin"), separate from updateProfile's unlimited fields above.
+export async function updateProfileWithCooldown(fields: { nickname?: string; avatar?: File }): Promise<UserProfile> {
+  const formData = new FormData();
+  if (fields.nickname) formData.append('nickname', fields.nickname);
+  if (fields.avatar) formData.append('avatar', fields.avatar);
+  return request<UserProfile>('/auth/me/profile-edit/', { method: 'PATCH', body: formData });
 }
 
 // --- Friends & Party (spec: "Do'stlar/party" — text-only, CS2's own
@@ -389,6 +406,7 @@ function mapClan(raw: RawClan): Clan {
     memberCount: raw.memberCount,
     points: raw.averageElo,
     leader: raw.ownerNickname,
+    ownerId: String(raw.owner),
     description: raw.description,
   };
 }
@@ -398,8 +416,39 @@ export async function getClans(): Promise<Clan[]> {
   return page.results.map(mapClan);
 }
 
-export async function joinClan(clanId: string): Promise<void> {
-  await request(`/clans/${clanId}/join/`, { method: 'POST' });
+// Joining a clan is request-based (spec: leader accepts/rejects) — this
+// creates a pending ClanJoinRequest, not instant membership.
+export async function requestJoinClan(clanId: string): Promise<ClanJoinRequest> {
+  return request<ClanJoinRequest>(`/clans/${clanId}/join/`, { method: 'POST' });
+}
+
+export async function getMyClanJoinRequests(): Promise<ClanJoinRequest[]> {
+  return request<ClanJoinRequest[]>('/clan-join-requests/mine/');
+}
+
+export async function getClanJoinRequests(clanId: string): Promise<ClanJoinRequest[]> {
+  return request<ClanJoinRequest[]>(`/clans/${clanId}/join-requests/`);
+}
+
+export async function respondClanJoinRequest(requestId: number, accept: boolean): Promise<void> {
+  await request(`/clan-join-requests/${requestId}/${accept ? 'accept' : 'reject'}/`, { method: 'POST' });
+}
+
+// --- Clan wars (spec: "klanlar orasida ham 5 ga 5 o'yinlar") ---
+export async function challengeClan(clanId: string): Promise<ClanChallenge> {
+  return request<ClanChallenge>(`/clans/${clanId}/challenge/`, { method: 'POST' });
+}
+
+export async function getMyClanChallenges(): Promise<ClanChallenge[]> {
+  return request<ClanChallenge[]>('/clan-challenges/mine/');
+}
+
+export async function acceptClanChallenge(challengeId: number): Promise<ClanChallengeAcceptResult> {
+  return request<ClanChallengeAcceptResult>(`/clan-challenges/${challengeId}/accept/`, { method: 'POST' });
+}
+
+export async function declineClanChallenge(challengeId: number): Promise<void> {
+  await request(`/clan-challenges/${challengeId}/decline/`, { method: 'POST' });
 }
 
 // --- Tournaments ---
