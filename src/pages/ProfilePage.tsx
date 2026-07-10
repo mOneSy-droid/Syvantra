@@ -8,13 +8,13 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
-import { getMatchHistory, getMatchDetail } from '../api/client';
-import { MatchHistoryItem, MatchDetailItem } from '../types';
+import { getMatchHistory, getMatchDetail, getRecentHighlights, getActiveBanners } from '../api/client';
+import { MatchHistoryItem, MatchDetailItem, Highlight, SiteBanner } from '../types';
 import { Skeleton } from '../components/Skeleton';
 import { CountUp } from '../components/CountUp';
 import { LevelBadge } from '../components/LevelBadge';
 import { eloToLevel } from '../utils/level';
-import { Shield, Trophy, Activity, Target, Flame, Calendar, Award, Globe, ThumbsUp, ChevronRight, Eye, RefreshCw, X, Clock } from 'lucide-react';
+import { Shield, Trophy, Activity, Target, Flame, Calendar, Award, Globe, ThumbsUp, ChevronRight, Eye, RefreshCw, X, Clock, TrendingUp } from 'lucide-react';
 
 export const ProfilePage: React.FC = () => {
   const { user } = useAuth();
@@ -26,6 +26,8 @@ export const ProfilePage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedMatch, setSelectedMatch] = useState<MatchDetailItem | null>(null);
   const [loadingDetail, setLoadingDetail] = useState<boolean>(false);
+  const [recentHighlights, setRecentHighlights] = useState<Highlight[]>([]);
+  const [banners, setBanners] = useState<SiteBanner[]>([]);
 
   useEffect(() => {
     const fetchMatches = async () => {
@@ -41,6 +43,8 @@ export const ProfilePage: React.FC = () => {
     };
 
     fetchMatches();
+    getRecentHighlights(1).then((data) => setRecentHighlights(data.items.slice(0, 5))).catch(() => {});
+    getActiveBanners().then(setBanners).catch(() => {});
   }, [addToast]);
 
   const handleMatchClick = async (id: string) => {
@@ -71,7 +75,33 @@ export const ProfilePage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      
+
+      {/* Promo banners (admin-managed, spec §15.4.1) */}
+      {banners.length > 0 && (
+        <div className="flex gap-4 overflow-x-auto pb-1">
+          {banners.map((banner) => {
+            const content = (
+              <div className="relative w-full sm:w-96 flex-shrink-0 h-28 angled-top-right overflow-hidden border border-border-custom">
+                <img src={banner.image} alt={banner.title} className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-bg-main/90 via-bg-main/20 to-transparent flex flex-col justify-end p-3">
+                  <div className="text-sm font-display font-black uppercase tracking-wider text-txt-main">{banner.title}</div>
+                  {banner.subtitle && (
+                    <div className="text-[10px] font-mono text-txt-muted uppercase">{banner.subtitle}</div>
+                  )}
+                </div>
+              </div>
+            );
+            return banner.linkUrl ? (
+              <a key={banner.id} href={banner.linkUrl} target="_blank" rel="noopener noreferrer" className="block">
+                {content}
+              </a>
+            ) : (
+              <div key={banner.id}>{content}</div>
+            );
+          })}
+        </div>
+      )}
+
       {/* 1. Header Profile Panel with customized Angled corners */}
       {loading ? (
         <Skeleton type="profile" />
@@ -345,6 +375,30 @@ export const ProfilePage: React.FC = () => {
         </div>
 
       </div>
+
+      {/* Recent site-wide highlights feed */}
+      {recentHighlights.length > 0 && (
+        <div className="bg-bg-card border border-border-custom p-5 angled-top-right">
+          <h2 className="text-sm font-display font-black uppercase tracking-wider text-txt-main mb-3">
+            {t('highlights.recentTitle')}
+          </h2>
+          <div className="space-y-2">
+            {recentHighlights.map((h) => (
+              <div key={h.id} className="flex items-center justify-between bg-bg-main/50 border border-border-custom rounded-sm p-2.5 text-xs font-mono">
+                <span className="flex items-center gap-2">
+                  {h.highlightType === 'mvp_performance' ? (
+                    <Trophy className="h-3.5 w-3.5 text-neon-accent flex-shrink-0" />
+                  ) : (
+                    <TrendingUp className="h-3.5 w-3.5 text-neon-accent flex-shrink-0" />
+                  )}
+                  <span className="text-txt-main">{h.description}</span>
+                </span>
+                <span className="text-txt-muted uppercase text-[10px]">{h.matchMapName}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
     </div>
   );

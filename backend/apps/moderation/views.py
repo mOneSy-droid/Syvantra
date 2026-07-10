@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import get_object_or_404, redirect, render
@@ -11,6 +13,8 @@ from apps.trust.models import AFKRecord, Report, TrustScoreLog
 from .models import BanLog, MatchAnomalyFlag
 from .rcon import RconError, get_rcon_service
 from .services import create_ban_log
+
+logger = logging.getLogger(__name__)
 
 
 @staff_member_required
@@ -85,6 +89,26 @@ def _handle_action(request, target: User):
             target.review_queue = False
             target.save(update_fields=["review_queue"])
             messages.success(request, f"{target.get_username()} uchun {action} qo'llandi.")
+
+            # Engine-level enforcement (spec §11: "steam clienti qaytib ulana
+            # olmasin") — mirrors apps.moderation.anticheat.apply_auto_suspension
+            # so a manual ban from this page is just as real as an automated
+            # one, instead of only ever touching our own DB. A warning has no
+            # engine-side effect; 0 minutes means permanent for banid.
+            if action != BanLog.BanType.WARNING:
+                if target.steam_id:
+                    minutes = int(duration_hours) * 60 if action == BanLog.BanType.TEMPORARY and duration_hours else 0
+                    try:
+                        get_rcon_service().ban_player(target.steam_id, minutes=minutes, reason=comment)
+                        messages.info(request, f"RCON: {target.nickname} server darajasida ham ban qilindi.")
+                    except RconError as exc:
+                        logger.exception("RCON ban_player failed for user %s", target.pk)
+                        messages.warning(request, f"Ban bazaga yozildi, lekin RCON xatosi: {exc}")
+                else:
+                    messages.info(
+                        request,
+                        f"{target.nickname}da steam_id yo'q — faqat ilova darajasida ban qo'llandi.",
+                    )
     else:
         messages.error(request, "Noma'lum amal.")
 

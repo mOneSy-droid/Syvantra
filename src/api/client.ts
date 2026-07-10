@@ -11,8 +11,17 @@ import {
   Clan,
   Tournament,
   SiteBanner,
+  Sponsor,
   WeaponSkin,
   UserSkinSelection,
+  Friendship,
+  Party,
+  PartyChatMsg,
+  Season,
+  UserSeasonProgress,
+  Highlight,
+  InvoiceResult,
+  Transaction,
 } from '../types';
 
 // API_BASE_URL variable with fallback
@@ -194,6 +203,109 @@ export async function updateProfile(patch: { steamId?: string; preferredLanguage
   return request<UserProfile>('/auth/me/', { method: 'PATCH', body: JSON.stringify(patch) });
 }
 
+// --- Friends & Party (spec: "Do'stlar/party" — text-only, CS2's own
+// in-game voice covers voice chat) ---
+export async function getFriends(): Promise<Friendship[]> {
+  return request<Friendship[]>('/friends/');
+}
+
+export async function getFriendRequests(): Promise<Friendship[]> {
+  return request<Friendship[]>('/friends/requests/');
+}
+
+export async function sendFriendRequest(nickname: string): Promise<Friendship> {
+  return request<Friendship>('/friends/requests/', { method: 'POST', body: JSON.stringify({ nickname }) });
+}
+
+export async function respondFriendRequest(friendshipId: number, accept: boolean): Promise<Friendship> {
+  return request<Friendship>(`/friends/requests/${friendshipId}/respond/`, {
+    method: 'POST',
+    body: JSON.stringify({ accept }),
+  });
+}
+
+export async function removeFriend(friendshipId: number): Promise<void> {
+  return request<void>(`/friends/${friendshipId}/`, { method: 'DELETE' });
+}
+
+export async function createParty(): Promise<Party> {
+  return request<Party>('/parties/', { method: 'POST' });
+}
+
+// Returns null (not an error) when the user isn't in a party — GET /parties/my/
+// 404s in that case, which is the expected "no party yet" state, not a failure.
+export async function getMyParty(): Promise<Party | null> {
+  try {
+    return await request<Party>('/parties/my/');
+  } catch {
+    return null;
+  }
+}
+
+export async function inviteToParty(partyId: number, nickname: string): Promise<Party> {
+  return request<Party>(`/parties/${partyId}/invite/`, { method: 'POST', body: JSON.stringify({ nickname }) });
+}
+
+export async function leaveParty(partyId: number): Promise<{ detail: string }> {
+  return request<{ detail: string }>(`/parties/${partyId}/leave/`, { method: 'POST' });
+}
+
+export async function kickFromParty(partyId: number, userId: string): Promise<Party> {
+  return request<Party>(`/parties/${partyId}/kick/`, { method: 'POST', body: JSON.stringify({ userId }) });
+}
+
+export async function getPartyMessages(partyId: number): Promise<PartyChatMsg[]> {
+  return request<PartyChatMsg[]>(`/parties/${partyId}/messages/`);
+}
+
+// --- Season Pass / Battle Pass (spec: "Season Pass / Battle Pass") ---
+// GET /seasons/active/ 404s when there's no active season — that's the
+// expected "nothing to show" state, not an error, so callers should treat
+// a thrown error here as "no season" rather than surfacing a toast.
+export async function getActiveSeason(): Promise<Season | null> {
+  try {
+    return await request<Season>('/seasons/active/');
+  } catch {
+    return null;
+  }
+}
+
+export async function getMySeasonProgress(): Promise<UserSeasonProgress | null> {
+  try {
+    return await request<UserSeasonProgress>('/seasons/active/my-progress/');
+  } catch {
+    return null;
+  }
+}
+
+// --- Highlights (spec: "Avtomatik highlight/klip") ---
+export async function getMatchHighlights(matchId: string): Promise<Highlight[]> {
+  return request<Highlight[]>(`/matches/${matchId}/highlights/`);
+}
+
+export async function getRecentHighlights(page: number = 1): Promise<{ items: Highlight[]; totalPages: number }> {
+  return request<ItemsPage<Highlight>>(`/highlights/recent/?page=${page}`);
+}
+
+// --- Payments (Payme/Click — spec §11; providers are unconfigured stubs
+// until real merchant credentials exist, so a 501 here is the honest
+// "not wired up yet" response, not a bug — see backend/apps/payments). ---
+export async function createInvoice(
+  provider: 'payme' | 'click',
+  amount: string,
+  purpose: string
+): Promise<InvoiceResult> {
+  const idempotencyKey = `${purpose}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return request<InvoiceResult>('/payments/invoice/', {
+    method: 'POST',
+    body: JSON.stringify({ provider, amount, purpose, idempotencyKey }),
+  });
+}
+
+export async function getMyTransactions(): Promise<Transaction[]> {
+  return request<Transaction[]>('/payments/transactions/');
+}
+
 // --- Skin changer (Premium-only, spec: server-side, no client file changes) ---
 export async function getSkinCatalog(): Promise<WeaponSkin[]> {
   return request<WeaponSkin[]>('/skins/catalog/');
@@ -228,6 +340,11 @@ export async function getLeaderboard(page: number = 1): Promise<{ items: Leaderb
 // 8. getActiveBanners() — dashboard hero banner (spec §15.4.1)
 export async function getActiveBanners(): Promise<SiteBanner[]> {
   return request<SiteBanner[]>('/banners/active/');
+}
+
+// Homiylar (sponsors) — site-wide, admin-managed marketing content.
+export async function getActiveSponsors(): Promise<Sponsor[]> {
+  return request<Sponsor[]>('/sponsors/active/');
 }
 
 // --- Clans ---

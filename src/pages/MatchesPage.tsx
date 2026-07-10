@@ -7,12 +7,12 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
-import { getMatchHistory, getMatchDetail } from '../api/client';
-import { MatchHistoryItem, MatchDetailItem } from '../types';
+import { getMatchHistory, getMatchDetail, getMatchHighlights } from '../api/client';
+import { MatchHistoryItem, MatchDetailItem, Highlight } from '../types';
 import { Skeleton } from '../components/Skeleton';
 import { LevelBadge } from '../components/LevelBadge';
 import { eloToLevel } from '../utils/level';
-import { Activity, Clock, Shield, Calendar, RefreshCw, ChevronLeft, ChevronRight, X, User } from 'lucide-react';
+import { Activity, Clock, Shield, Calendar, RefreshCw, ChevronLeft, ChevronRight, X, User, Trophy, TrendingUp } from 'lucide-react';
 
 export const MatchesPage: React.FC = () => {
   const { addToast } = useToast();
@@ -29,6 +29,7 @@ export const MatchesPage: React.FC = () => {
   // Detail State
   const [selectedDetail, setSelectedDetail] = useState<MatchDetailItem | null>(null);
   const [loadingDetail, setLoadingDetail] = useState<boolean>(false);
+  const [highlights, setHighlights] = useState<Highlight[]>([]);
 
   // Fetch match list
   const fetchMatches = async (page: number) => {
@@ -52,9 +53,11 @@ export const MatchesPage: React.FC = () => {
   const fetchDetail = async (id: string) => {
     setLoadingDetail(true);
     setSelectedDetail(null);
+    setHighlights([]);
     try {
       const detail = await getMatchDetail(id);
       setSelectedDetail(detail);
+      getMatchHighlights(id).then(setHighlights).catch(() => {});
     } catch (err) {
       addToast(t('matches.loadDetailError'), 'error');
     } finally {
@@ -110,55 +113,63 @@ export const MatchesPage: React.FC = () => {
               ) : (
                 matches.map((item) => {
                   const isActive = preselectedId === item.id;
+                  const isWin = item.result === 'win';
                   return (
                     <div
                       key={item.id}
                       onClick={() => handleSelectMatch(item.id)}
-                      className={`p-4 bg-bg-main/30 border cursor-pointer transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 angled-top-right ${
+                      className={`relative bg-bg-main/30 border cursor-pointer transition-all flex items-stretch gap-0 angled-top-right overflow-hidden ${
                         isActive
-                          ? 'border-neon-accent bg-neon-accent/5 shadow-[0_0_10px_rgba(255,106,26,0.1)]'
-                          : 'border-border-custom hover:border-txt-muted/30'
+                          ? 'border-neon-accent bg-neon-accent/5 shadow-[0_0_14px_rgba(255,106,26,0.15)]'
+                          : 'border-border-custom hover:border-txt-muted/30 hover:bg-bg-card/40'
                       }`}
                     >
-                      {/* Left: Map & Mode */}
-                      <div className="flex items-center gap-3">
-                        <div className={`w-2.5 h-10 ${item.result === 'win' ? 'bg-ok' : 'bg-error'}`}></div>
-                        <div>
-                          <div className="text-sm font-bold text-txt-main font-sans">{item.mapName}</div>
+                      {/* Result block */}
+                      <div className={`flex flex-col items-center justify-center w-14 sm:w-16 flex-shrink-0 font-display font-black text-xl sm:text-2xl ${
+                        isWin ? 'bg-ok/15 text-ok' : 'bg-error/15 text-error'
+                      }`}>
+                        {isWin ? 'W' : 'L'}
+                      </div>
+
+                      <div className="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-4">
+                        {/* Left: Map & Mode */}
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-txt-main font-sans truncate">{item.mapName}</div>
                           <div className="text-[10px] text-txt-muted font-mono uppercase">{item.gameMode}</div>
                         </div>
-                      </div>
 
-                      {/* Middle: Stats */}
-                      <div className="grid grid-cols-3 sm:flex items-center gap-4 sm:gap-8 font-mono text-center sm:text-right">
-                        <div>
-                          <div className="text-[9px] text-txt-muted uppercase">{t('matches.result')}</div>
-                          <div className={`text-xs font-black uppercase ${item.result === 'win' ? 'text-ok' : 'text-error'}`}>
-                            {item.result === 'win' ? t('common.win') : t('common.loss')} ({item.score})
+                        {/* Middle: Stats */}
+                        <div className="grid grid-cols-3 sm:flex items-center gap-4 sm:gap-8 font-mono text-center sm:text-right">
+                          <div>
+                            <div className="text-[9px] text-txt-muted uppercase">{t('matches.result')}</div>
+                            <div className={`text-xs font-black uppercase ${isWin ? 'text-ok' : 'text-error'}`}>
+                              {item.score}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="text-[9px] text-txt-muted uppercase">K / D / A</div>
+                            <div className="text-xs text-txt-main font-bold">
+                              {item.kills}/{item.deaths}/{item.assists}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="text-[9px] text-txt-muted uppercase">ELO</div>
+                            <span className={`inline-block px-1.5 text-xs font-black angled-top-right ${
+                              item.eloDiff > 0 ? 'bg-ok/15 text-ok' : 'bg-error/15 text-error'
+                            }`}>
+                              {item.eloDiff > 0 ? `+${item.eloDiff}` : item.eloDiff}
+                            </span>
                           </div>
                         </div>
 
-                        <div>
-                          <div className="text-[9px] text-txt-muted uppercase">K / D / A</div>
-                          <div className="text-xs text-txt-main font-bold">
-                            {item.kills}/{item.deaths}/{item.assists}
-                          </div>
-                        </div>
-
-                        <div>
-                          <div className="text-[9px] text-txt-muted uppercase">ELO</div>
-                          <div className={`text-xs font-black ${item.eloDiff > 0 ? 'text-ok' : 'text-error'}`}>
-                            {item.eloDiff > 0 ? `+${item.eloDiff}` : item.eloDiff}
-                          </div>
+                        {/* Right: Date */}
+                        <div className="text-right flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-2 sm:pt-0 border-border-custom">
+                          <span className="text-[10px] font-mono text-txt-muted uppercase">{item.date}</span>
+                          <ChevronRight className={`h-4 w-4 transition-transform ${isActive ? 'rotate-90 text-neon-accent' : 'text-txt-muted'}`} />
                         </div>
                       </div>
-
-                      {/* Right: Date */}
-                      <div className="text-right flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-2 sm:pt-0 border-border-custom">
-                        <span className="text-[10px] font-mono text-txt-muted uppercase">{item.date}</span>
-                        <ChevronRight className={`h-4 w-4 transition-transform ${isActive ? 'rotate-90 text-neon-accent' : 'text-txt-muted'}`} />
-                      </div>
-
                     </div>
                   );
                 })
@@ -232,6 +243,26 @@ export const MatchesPage: React.FC = () => {
                     </span>
                   </div>
                 </div>
+
+                {/* Highlights */}
+                {highlights.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="text-[10px] font-mono font-bold text-txt-muted uppercase tracking-wider">{t('highlights.matchHighlights')}</div>
+                    <div className="flex flex-wrap gap-2">
+                      {highlights.map((h) => (
+                        <span
+                          key={h.id}
+                          className="flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-mono font-bold uppercase rounded-sm bg-neon-accent/10 border border-neon-accent/30 text-neon-accent"
+                          title={h.description}
+                        >
+                          {h.highlightType === 'mvp_performance' ? <Trophy className="h-3 w-3" /> : <TrendingUp className="h-3 w-3" />}
+                          {h.highlightType === 'mvp_performance' ? t('highlights.mvpLabel') : t('highlights.biggestComebackLabel')}
+                          {h.nickname && <span className="text-txt-main">— {h.nickname}</span>}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Team roster breakdowns */}
                 <div className="space-y-4">

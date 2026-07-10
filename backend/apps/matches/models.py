@@ -4,6 +4,43 @@ from django.db import models
 from apps.core.models import TimeStampedModel
 
 
+class GameServer(models.Model):
+    """Admin-manageable CS2 game server pool. Replaces the single
+    settings.GAME_SERVER_HOST/PORT dev default with a real fleet an admin
+    can add/remove/toggle without a redeploy — same "DB-editable instead
+    of hardcoded" pattern as apps.maps.MapPool. A match is assigned one at
+    formation time (see apps.matchmaking.services.pick_game_server); the
+    settings values remain the fallback when no server is marked active,
+    so local/dev setups keep working with zero configuration.
+    """
+
+    class Region(models.TextChoices):
+        UZ = "uz", "Uzbekistan"
+        RU = "ru", "Russia"
+        EU = "eu", "Europe"
+        ASIA = "asia", "Asia"
+
+    name = models.CharField(max_length=64)
+    host = models.CharField(max_length=255)
+    port = models.PositiveIntegerField(default=27015)
+    rcon_password = models.CharField(max_length=128, blank=True, default="")
+    region = models.CharField(max_length=8, choices=Region.choices, default=Region.UZ)
+    capacity = models.PositiveIntegerField(default=10)
+    is_active = models.BooleanField(default=True)
+    notes = models.CharField(max_length=255, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["region", "name"]
+
+    def __str__(self):
+        return f"{self.name} ({self.host}:{self.port})"
+
+    @property
+    def connect_address(self):
+        return f"{self.host}:{self.port}"
+
+
 class Match(TimeStampedModel):
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
@@ -33,6 +70,10 @@ class Match(TimeStampedModel):
     # Win-probability "biggest comeback" detector (doc §13.5) flips this.
     biggest_comeback = models.BooleanField(default=False)
     lowest_winner_win_probability = models.FloatField(null=True, blank=True)
+
+    assigned_server = models.ForeignKey(
+        GameServer, related_name="matches", null=True, blank=True, on_delete=models.SET_NULL
+    )
 
     class Meta:
         ordering = ["-started_at", "-id"]

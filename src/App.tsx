@@ -11,6 +11,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { useLanguage } from './context/LanguageContext';
 import { ToastProvider } from './context/ToastContext';
 import { QueueProvider } from './context/QueueContext';
+import { PartyProvider } from './context/PartyContext';
 import { Layout } from './components/Layout';
 
 // Pages
@@ -19,6 +20,8 @@ import { ProfilePage } from './pages/ProfilePage';
 import { MatchesPage } from './pages/MatchesPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { QueuePage } from './pages/QueuePage';
+import { FriendsPage } from './pages/FriendsPage';
+import { SeasonPassPage } from './pages/SeasonPassPage';
 import { ClansPage } from './pages/ClansPage';
 import { TournamentsPage } from './pages/TournamentsPage';
 import { SkinsPage } from './pages/SkinsPage';
@@ -54,6 +57,7 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <QueueProvider>
+          <PartyProvider>
             <BrowserRouter>
               <Routes>
                 
@@ -94,6 +98,22 @@ export default function App() {
                   }
                 />
                 <Route
+                  path="/friends"
+                  element={
+                    <ProtectedRoute>
+                      <FriendsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/season-pass"
+                  element={
+                    <ProtectedRoute>
+                      <SeasonPassPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
                   path="/clans"
                   element={
                     <ProtectedRoute>
@@ -127,6 +147,7 @@ export default function App() {
 
               </Routes>
             </BrowserRouter>
+          </PartyProvider>
           </QueueProvider>
         </AuthProvider>
       </ToastProvider>

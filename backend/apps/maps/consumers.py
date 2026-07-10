@@ -59,7 +59,9 @@ class MapVetoConsumer(AsyncJsonWebsocketConsumer):
 
     def _get_veto(self, veto_id):
         return (
-            MapVeto.objects.select_related("captain_a", "captain_b", "picked_map", "match")
+            MapVeto.objects.select_related(
+                "captain_a", "captain_b", "picked_map", "match", "match__assigned_server"
+            )
             .filter(id=veto_id)
             .first()
         )
@@ -89,12 +91,13 @@ class MapVetoConsumer(AsyncJsonWebsocketConsumer):
 
     async def _push_map_decided(self, veto):
         participant_ids = await database_sync_to_async(self._participant_user_ids)(veto)
+        server = veto.match.assigned_server
         payload = {
             "type": "map_decided",
             "match_id": veto.match_id,
             "map_name": veto.picked_map.name,
-            "server_host": settings.GAME_SERVER_HOST,
-            "server_port": settings.GAME_SERVER_PORT,
+            "server_host": server.host if server else settings.GAME_SERVER_HOST,
+            "server_port": server.port if server else settings.GAME_SERVER_PORT,
         }
         for user_id in participant_ids:
             channel_name = await database_sync_to_async(queue_store.get_channel)(

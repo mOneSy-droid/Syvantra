@@ -89,13 +89,14 @@ export const ClansPage: React.FC = () => {
         {filteredClans.map((clan) => (
           <div
             key={clan.id}
-            className="bg-bg-card border border-border-custom p-6 angled-top-right flex flex-col justify-between neon-glow hover:border-neon-accent/40 hover:scale-[1.015] hover:shadow-[0_0_15px_rgba(255,106,26,0.08)] transition-all duration-200"
+            className="relative bg-bg-card border border-border-custom p-6 pt-7 angled-top-right flex flex-col justify-between neon-glow hover:border-neon-accent/40 hover:scale-[1.015] hover:shadow-[0_0_15px_rgba(255,106,26,0.08)] transition-all duration-200 overflow-hidden"
           >
+            <div className="absolute top-0 left-0 right-0 h-1" style={{ background: 'var(--gradient-accent)' }}></div>
             <div className="space-y-4">
               {/* Header */}
               <div className="flex items-center gap-4">
-                <div className={`h-12 w-12 rounded-sm bg-gradient-to-br ${clan.logoColor} flex items-center justify-center font-display font-black text-xl text-bg-main shadow-inner`}>
-                  [{clan.tag}]
+                <div className={`h-12 w-12 angled-both bg-gradient-to-br ${clan.logoColor} flex items-center justify-center font-display font-black text-lg text-bg-main shadow-inner flex-shrink-0`}>
+                  {clan.tag}
                 </div>
                 <div>
                   <h3 className="text-base font-display font-black uppercase tracking-wider text-txt-main">
@@ -126,7 +127,8 @@ export const ClansPage: React.FC = () => {
               <button
                 onClick={() => handleJoinClan(clan)}
                 disabled={joiningTag === clan.tag}
-                className="flex-1 py-2 px-4 bg-bg-main border border-neon-dim hover:bg-neon-accent/10 disabled:opacity-50 disabled:cursor-wait text-neon-accent font-display text-xs font-black uppercase tracking-wider transition-all rounded-sm cursor-pointer flex items-center justify-center gap-1.5"
+                style={{ background: joiningTag === clan.tag ? undefined : 'var(--gradient-accent)' }}
+                className="flex-1 py-2 px-4 disabled:bg-neon-dim disabled:opacity-50 disabled:cursor-wait text-black font-display text-xs font-black uppercase tracking-wider transition-all angled-top-right hover:scale-[1.01] cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <UserPlus className="h-4 w-4" /> {joiningTag === clan.tag ? t('clans.joining') : t('clans.joinClan')}
               </button>

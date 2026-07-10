@@ -122,14 +122,15 @@ class QueueConsumer(AsyncJsonWebsocketConsumer):
             # way to form two teams with distinct captains for a veto —
             # preserve the original direct-handout solo test flow.
             match = await database_sync_to_async(form_solo_test_match)(cleared_ids)
+            server = match.assigned_server
             for user_id in cleared_ids:
                 await self._send_to_user(user_id, {
                     "type": "match.found",
                     "match_id": match.id,
                     "player_ids": cleared_ids,
                     "map_name": match.map_name,
-                    "server_host": settings.GAME_SERVER_HOST,
-                    "server_port": settings.GAME_SERVER_PORT,
+                    "server_host": server.host if server else settings.GAME_SERVER_HOST,
+                    "server_port": server.port if server else settings.GAME_SERVER_PORT,
                 })
             return
 

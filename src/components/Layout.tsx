@@ -8,6 +8,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useQueue } from '../context/QueueContext';
+import { getActiveSponsors } from '../api/client';
+import { Sponsor } from '../types';
 import { Navbar } from './Navbar';
 import { Clock, ShieldAlert, Check, X, Flame, Smartphone } from 'lucide-react';
 
@@ -32,6 +34,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [isMobile, setIsMobile] = useState(false);
+  const [sponsors, setSponsors] = useState<Sponsor[]>([]);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -40,6 +43,10 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     checkMobile();
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  useEffect(() => {
+    getActiveSponsors().then(setSponsors).catch(() => {});
   }, []);
 
   const restrictedOnMobile = ['/queue', '/clans', '/tournaments'].includes(location.pathname);
@@ -221,6 +228,22 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* Global subtle decorative footer */}
       <footer className="border-t border-border-custom bg-bg-card/30 py-4 mt-auto">
+        {sponsors.length > 0 && (
+          <div className="max-w-7xl mx-auto px-4 pb-4 mb-4 border-b border-border-custom flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+            {sponsors.map((sponsor) => (
+              <a
+                key={sponsor.id}
+                href={sponsor.websiteUrl || undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 opacity-70 hover:opacity-100 transition-opacity"
+                title={sponsor.name}
+              >
+                <img src={sponsor.logo} alt={sponsor.name} className="h-6 object-contain" />
+              </a>
+            ))}
+          </div>
+        )}
         <div className="max-w-7xl mx-auto px-4 text-center font-mono text-[10px] text-txt-muted uppercase tracking-wider flex flex-col md:flex-row justify-between items-center gap-2">
           <span>© 2026 SYVANTRA ESPORTS PLATFORM • {t('layout.footerRights')}</span>
           <span className="flex items-center gap-2">

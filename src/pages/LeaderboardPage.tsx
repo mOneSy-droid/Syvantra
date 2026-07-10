@@ -77,6 +77,42 @@ export const LeaderboardPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Podium: top 3 players */}
+      {!loading && !searchQuery && filteredPlayers.length >= 3 && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {[filteredPlayers[1], filteredPlayers[0], filteredPlayers[2]].map((player, idx) => {
+            const rank = player.rank;
+            const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉';
+            const podiumGradient =
+              rank === 1
+                ? 'from-yellow-400 to-amber-600'
+                : rank === 2
+                ? 'from-slate-300 to-slate-500'
+                : 'from-amber-600 to-amber-800';
+            return (
+              <div
+                key={player.nickname}
+                className={`bg-bg-card border border-border-custom p-5 angled-both text-center flex flex-col items-center gap-2 ${
+                  rank === 1 ? 'sm:order-2 sm:-translate-y-3 shadow-[0_0_20px_rgba(250,204,21,0.1)]' : rank === 2 ? 'sm:order-1' : 'sm:order-3'
+                }`}
+              >
+                <div className={`h-14 w-14 rounded-full bg-gradient-to-br ${podiumGradient} flex items-center justify-center text-2xl shadow-inner`}>
+                  {medal}
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <LevelBadge level={eloToLevel(player.elo)} size="sm" />
+                  <span className="text-sm font-display font-black uppercase tracking-wider text-txt-main truncate max-w-[140px]">
+                    {player.nickname}
+                  </span>
+                </div>
+                <div className="text-lg font-mono font-black text-neon-accent">{player.elo} ELO</div>
+                <div className="text-[10px] font-mono text-txt-muted uppercase">{player.winRate}% {t('leaderboard.winrate')}</div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {/* Leaderboard Table Card */}
       <div className="bg-bg-card border border-border-custom p-5 angled-top-right shadow-[0_4px_20px_rgba(0,0,0,0.15)] overflow-x-auto">
         <table className="w-full text-left border-collapse font-sans text-xs min-w-[640px]">

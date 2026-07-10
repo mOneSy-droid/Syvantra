@@ -64,18 +64,18 @@ class UserAdmin(admin.ModelAdmin):
     ordering = ["-date_joined"]
     list_display = (
         "nickname", "email", "elo_rating", "trust_score", "review_queue",
-        "is_active", "is_staff", "investigate_link",
+        "is_online", "is_active", "is_staff", "investigate_link",
     )
-    list_filter = (BanStateFilter, TrustTierFilter, "review_queue", "is_premium", "is_staff")
-    search_fields = ("nickname", "email", "hardware_id")
+    list_filter = (BanStateFilter, TrustTierFilter, "review_queue", "is_premium", "is_online", "is_staff", "preferred_language")
+    search_fields = ("nickname", "email", "hardware_id", "steam_id")
     exclude = ("password",)
     readonly_fields = ("date_joined", "last_login", "referral_code")
     filter_horizontal = ("groups", "user_permissions")
     actions = ["grant_premium", "revoke_premium"]
     fieldsets = (
         (None, {"fields": ("email",)}),
-        ("Profile", {"fields": ("nickname", "country", "avatar_url", "hardware_id", "referral_code")}),
-        ("Standing", {"fields": ("elo_rating", "trust_score", "review_queue", "is_premium", "win_streak", "longest_win_streak", "matches_played")}),
+        ("Profile", {"fields": ("nickname", "country", "avatar_url", "hardware_id", "steam_id", "preferred_language", "referral_code")}),
+        ("Standing", {"fields": ("elo_rating", "trust_score", "review_queue", "is_premium", "is_online", "win_streak", "longest_win_streak", "matches_played")}),
         ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
         ("Dates", {"fields": ("last_login", "date_joined")}),
     )

@@ -7,10 +7,10 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
-import { getSkinCatalog, getMySkinSelections, setSkinSelection, updateProfile } from '../api/client';
+import { getSkinCatalog, getMySkinSelections, setSkinSelection, updateProfile, createInvoice } from '../api/client';
 import { WeaponSkin, UserSkinSelection } from '../types';
 import { Skeleton } from '../components/Skeleton';
-import { Palette, Lock, Server, Check, Save } from 'lucide-react';
+import { Palette, Lock, Server, Check, Save, CreditCard } from 'lucide-react';
 
 const WEAPON_LABELS: Record<string, string> = {
   weapon_ak47: 'AK-47',
@@ -31,8 +31,20 @@ export const SkinsPage: React.FC = () => {
   const [pickingWeapon, setPickingWeapon] = useState<string | null>(null);
   const [steamIdInput, setSteamIdInput] = useState<string>('');
   const [savingSteamId, setSavingSteamId] = useState<boolean>(false);
+  const [buying, setBuying] = useState<'payme' | 'click' | null>(null);
 
   const isPremium = !!user?.isPremium;
+
+  const handleBuyPremium = async (provider: 'payme' | 'click') => {
+    setBuying(provider);
+    try {
+      await createInvoice(provider, '39000.00', 'premium');
+    } catch (err: any) {
+      addToast(err.message || t('payments.notConfiguredNotice'), 'info', 6000);
+    } finally {
+      setBuying(null);
+    }
+  };
 
   useEffect(() => {
     const load = async () => {
@@ -107,6 +119,27 @@ export const SkinsPage: React.FC = () => {
           <p className="text-xs text-txt-muted font-sans leading-relaxed">
             {t('skins.premiumOnlyBody')}
           </p>
+          <div className="pt-2 space-y-2">
+            <p className="text-[10px] font-mono text-txt-muted uppercase tracking-wider">{t('payments.choosePaymentMethod')}</p>
+            <div className="flex gap-3 justify-center">
+              <button
+                onClick={() => handleBuyPremium('payme')}
+                disabled={buying !== null}
+                style={{ background: buying ? undefined : 'var(--gradient-accent)' }}
+                className="px-5 py-2.5 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider text-xs angled-top-right hover:scale-[1.02] transition-all flex items-center gap-2 cursor-pointer"
+              >
+                <CreditCard className="h-4 w-4" /> {buying === 'payme' ? t('payments.processing') : 'Payme'}
+              </button>
+              <button
+                onClick={() => handleBuyPremium('click')}
+                disabled={buying !== null}
+                style={{ background: buying ? undefined : 'var(--gradient-accent)' }}
+                className="px-5 py-2.5 disabled:bg-neon-dim disabled:opacity-50 text-black font-display font-black uppercase tracking-wider text-xs angled-top-right hover:scale-[1.02] transition-all flex items-center gap-2 cursor-pointer"
+              >
+                <CreditCard className="h-4 w-4" /> {buying === 'click' ? t('payments.processing') : 'Click'}
+              </button>
+            </div>
+          </div>
         </div>
       ) : loading ? (
         <Skeleton type="card" count={3} />

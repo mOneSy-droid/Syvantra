@@ -84,8 +84,11 @@ export const TournamentsPage: React.FC = () => {
           return (
             <div
               key={tour.id}
-              className="bg-bg-card border border-border-custom p-6 angled-top-right flex flex-col justify-between neon-glow hover:border-neon-accent/40 hover:scale-[1.015] hover:shadow-[0_0_15px_rgba(255,106,26,0.08)] transition-all duration-200"
+              className="relative bg-bg-card border border-border-custom p-6 pt-7 angled-top-right flex flex-col justify-between neon-glow hover:border-neon-accent/40 hover:scale-[1.015] hover:shadow-[0_0_15px_rgba(255,106,26,0.08)] transition-all duration-200 overflow-hidden"
             >
+              {/* Top gradient accent bar */}
+              <div className="absolute top-0 left-0 right-0 h-1" style={{ background: 'var(--gradient-accent)' }}></div>
+
               <div className="space-y-4">
                 {/* Status Indicator */}
                 <div className="flex justify-between items-center">
@@ -108,9 +111,9 @@ export const TournamentsPage: React.FC = () => {
 
                 {/* Info blocks */}
                 <div className="grid grid-cols-2 gap-3 text-xs font-mono">
-                  <div className="bg-bg-main p-3 border border-border-custom rounded-sm">
+                  <div className="bg-bg-main p-3 border border-neon-accent/20 rounded-sm angled-top-right">
                     <span className="text-[9px] text-txt-muted uppercase">{t('tournaments.prizePool')}</span>
-                    <div className="text-sm font-bold text-neon-accent mt-0.5">{tour.prizePool}</div>
+                    <div className="text-base font-display font-black text-neon-accent mt-0.5">{tour.prizePool}</div>
                   </div>
                   <div className="bg-bg-main p-3 border border-border-custom rounded-sm">
                     <span className="text-[9px] text-txt-muted uppercase">{t('tournaments.startDate')}</span>
@@ -136,7 +139,8 @@ export const TournamentsPage: React.FC = () => {
                   <button
                     onClick={() => handleRegister(tour)}
                     disabled={registeringId === tour.id}
-                    className="w-full py-2.5 bg-neon-accent text-bg-main font-display font-black uppercase tracking-wider rounded-sm hover:bg-neon-accent/90 disabled:opacity-50 disabled:cursor-wait transition-all text-center cursor-pointer shadow-[0_0_10px_rgba(255,106,26,0.15)] flex items-center justify-center gap-1.5"
+                    style={{ background: registeringId === tour.id ? undefined : 'var(--gradient-accent)' }}
+                    className="w-full py-2.5 disabled:bg-neon-dim text-black font-display font-black uppercase tracking-wider angled-top-right hover:scale-[1.01] disabled:opacity-50 disabled:cursor-wait transition-all text-center cursor-pointer shadow-[0_0_14px_rgba(255,106,26,0.25)] flex items-center justify-center gap-1.5"
                   >
                     <Trophy className="h-4 w-4" /> {registeringId === tour.id ? t('tournaments.submitting') : t('tournaments.registerCta')}
                   </button>

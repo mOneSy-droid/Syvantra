@@ -18,9 +18,18 @@ class ModerationConfig(AppConfig):
         # confirmed device a user can never pass has_permission() once this is
         # enabled, so this command exists specifically to avoid a lockout.
         from django.conf import settings
+        from django.contrib import admin
 
+        from .admin_site import SyvantraAdminMixin
+
+        bases = [SyvantraAdminMixin, admin.site.__class__]
         if settings.ADMIN_2FA_REQUIRED:
-            from django.contrib import admin
             from django_otp.admin import OTPAdminSite
 
-            admin.site.__class__ = OTPAdminSite
+            bases = [SyvantraAdminMixin, OTPAdminSite]
+
+        # Class-swap (not a new instance) so every `admin.register(...)`
+        # done elsewhere at import time keeps pointing at the same
+        # `admin.site` object — only its class (and therefore its
+        # index()/has_permission() behavior) changes.
+        admin.site.__class__ = type("SyvantraAdminSite", tuple(bases), {})

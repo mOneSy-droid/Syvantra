@@ -13,7 +13,7 @@ import { useQueue } from '../context/QueueContext';
 import { updateProfile } from '../api/client';
 import { Logo } from './Logo';
 import { LevelBadge } from './LevelBadge';
-import { Sun, Moon, LogOut, Menu, X, WifiOff, Shield, Trophy, Activity, Users, Flame, Palette } from 'lucide-react';
+import { Sun, Moon, LogOut, Menu, X, WifiOff, Shield, Trophy, Activity, Users, Flame, Palette, UserPlus, Star } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
@@ -23,17 +23,6 @@ export const Navbar: React.FC = () => {
   const { queue } = useQueue();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const [isMobile, setIsMobile] = useState(false);
-
-  React.useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 1024);
-    };
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
 
   const handleLogout = () => {
     logout();
@@ -50,16 +39,19 @@ export const Navbar: React.FC = () => {
     }
   };
 
+  // Full item list is shared by both the desktop bar (hidden below `lg`,
+  // via CSS) and the mobile hamburger dropdown (only below `lg`) — it must
+  // never be filtered by viewport here, or the mobile menu loses items too.
   const navItems = [
     { to: '/', label: t('nav.profile'), icon: Shield },
     { to: '/matches', label: t('nav.matches'), icon: Activity },
     { to: '/leaderboard', label: t('nav.leaderboard'), icon: Trophy },
-    ...(!isMobile ? [
-      { to: '/queue', label: t('nav.matchmaking'), icon: Flame, badge: queue.isActive ? t('nav.live') : null },
-      { to: '/clans', label: t('nav.clans'), icon: Users },
-      { to: '/tournaments', label: t('nav.tournaments'), icon: Trophy },
-      { to: '/skins', label: t('nav.skinchanger'), icon: Palette, badge: user?.isPremium ? null : t('nav.premium') },
-    ] : [])
+    { to: '/queue', label: t('nav.matchmaking'), icon: Flame, badge: queue.isActive ? t('nav.live') : null },
+    { to: '/friends', label: t('nav.friends'), icon: UserPlus },
+    { to: '/clans', label: t('nav.clans'), icon: Users },
+    { to: '/tournaments', label: t('nav.tournaments'), icon: Trophy },
+    { to: '/skins', label: t('nav.skinchanger'), icon: Palette, badge: user?.isPremium ? null : t('nav.premium') },
+    { to: '/season-pass', label: t('nav.seasonPass'), icon: Star },
   ];
 
   return (

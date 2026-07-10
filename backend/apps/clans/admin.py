@@ -1,5 +1,8 @@
 from django.contrib import admin
 
+from apps.moderation.models import AuditLog
+from apps.moderation.services import write_audit_log
+
 from .models import Clan, ClanMembership
 
 
@@ -18,8 +21,22 @@ class ClanAdmin(admin.ModelAdmin):
 
     @admin.action(description="Mark selected clans as verified (professional jamoa)")
     def verify_clans(self, request, queryset):
+        clans = list(queryset)
         queryset.update(is_verified=True)
+        for clan in clans:
+            write_audit_log(
+                actor=request.user, action=AuditLog.Action.UPDATE, obj=clan,
+                affected_user=clan.owner, change_message="Verified clan",
+            )
+        self.message_user(request, f"{len(clans)} clan(s) verified.")
 
     @admin.action(description="Remove verified status")
     def unverify_clans(self, request, queryset):
+        clans = list(queryset)
         queryset.update(is_verified=False)
+        for clan in clans:
+            write_audit_log(
+                actor=request.user, action=AuditLog.Action.UPDATE, obj=clan,
+                affected_user=clan.owner, change_message="Unverified clan",
+            )
+        self.message_user(request, f"{len(clans)} clan(s) unverified.")

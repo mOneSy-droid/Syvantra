@@ -135,6 +135,15 @@ export interface SiteBanner {
   displayOrder: number;
 }
 
+export interface Sponsor {
+  id: number;
+  name: string;
+  logo: string;
+  websiteUrl: string;
+  tier: 'title' | 'gold' | 'silver' | 'community';
+  displayOrder: number;
+}
+
 export interface SpectatorStream {
   id: string;
   title: string;
@@ -155,5 +164,91 @@ export interface ToastMessage {
   message: string;
   type: 'success' | 'error' | 'info';
   duration?: number;
+}
+
+export interface Friendship {
+  id: number;
+  fromUser: string;
+  toUser: string;
+  fromNickname: string;
+  toNickname: string;
+  status: 'pending' | 'accepted' | 'declined' | 'blocked';
+  createdAt: string;
+}
+
+export interface PartyMember {
+  id: number;
+  user: string;
+  nickname: string;
+  elo: number;
+  joinedAt: string;
+}
+
+export interface Party {
+  id: number;
+  leader: string;
+  leaderNickname: string;
+  status: 'open' | 'in_queue' | 'disbanded';
+  members: PartyMember[];
+  createdAt: string;
+}
+
+export interface PartyChatMsg {
+  id: number;
+  senderId?: string;
+  senderNickname: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface SeasonTier {
+  tierNumber: number;
+  xpRequired: number;
+  freeRewardDescription: string;
+  premiumRewardDescription: string;
+}
+
+export interface Season {
+  id: number;
+  name: string;
+  startDate: string;
+  endDate: string;
+  isActive: boolean;
+  tiers: SeasonTier[];
+}
+
+export interface UserSeasonProgress {
+  season: number;
+  xp: number;
+  currentTier: number;
+  hasPremiumPass: boolean;
+}
+
+export interface Highlight {
+  id: number;
+  match: string;
+  matchMapName: string;
+  user: string | null;
+  nickname: string | null;
+  highlightType: 'biggest_comeback' | 'mvp_performance';
+  description: string;
+  clipUrl: string;
+  createdAt: string;
+}
+
+export interface Transaction {
+  id: number;
+  provider: 'payme' | 'click';
+  amount: string;
+  status: 'pending' | 'succeeded' | 'failed' | 'refunded';
+  purpose: string;
+  externalId: string;
+  createdAt: string;
+}
+
+export interface InvoiceResult {
+  invoice?: { [key: string]: unknown };
+  transaction: Transaction;
+  detail?: string;
 }
 

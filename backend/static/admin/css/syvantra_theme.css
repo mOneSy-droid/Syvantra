@@ -288,3 +288,44 @@ input[type="submit"].default,
     color: var(--link-hover-color);
     text-decoration: underline;
 }
+
+/* Admin index dashboard (templates/admin/index.html) — KPI tiles + quick
+   links to the moderation tool pages, shown above the stock app list. */
+.syvantra-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+}
+
+.syvantra-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: var(--darkened-bg);
+    border: 1px solid var(--border-color);
+    padding: 12px 14px;
+}
+
+.syvantra-kpi-value {
+    font-family: "Rajdhani", "Inter", sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--body-fg);
+}
+
+.syvantra-kpi-value.warn {
+    color: #ffc107;
+}
+
+.syvantra-kpi-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--body-quiet-color);
+}
+
+.syvantra-quicklinks {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}

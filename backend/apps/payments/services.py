@@ -17,5 +17,8 @@ def mark_transaction_succeeded(transaction: Transaction) -> Transaction:
         from apps.seasons.services import grant_premium_pass
 
         grant_premium_pass(transaction.user)
+    elif transaction.purpose == "premium":
+        transaction.user.is_premium = True
+        transaction.user.save(update_fields=["is_premium"])
 
     return transaction

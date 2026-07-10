@@ -11,8 +11,16 @@ from dataclasses import dataclass
 from django.conf import settings
 
 from apps.accounts.models import User
-from apps.matches.models import Match, MatchParticipant
+from apps.matches.models import GameServer, Match, MatchParticipant
 from apps.moderation import anticheat
+
+
+def pick_game_server() -> GameServer | None:
+    """Picks a random active server from the admin-managed fleet (see
+    apps.matches.GameServer). Returns None when no server is marked
+    active — callers fall back to settings.GAME_SERVER_HOST/PORT in that
+    case, keeping zero-config local/dev setups working."""
+    return GameServer.objects.filter(is_active=True).order_by("?").first()
 
 
 def get_active_party_id(user) -> str | None:
@@ -87,7 +95,10 @@ def form_match(
         # just makes its team bigger — fine at this 10-player MVP scale.
         (team_a_ids if len(team_a_ids) <= len(team_b_ids) else team_b_ids).extend(unit)
 
-    match = Match.objects.create(game_mode=game_mode, map_name="", status=Match.Status.PENDING)
+    match = Match.objects.create(
+        game_mode=game_mode, map_name="", status=Match.Status.PENDING,
+        assigned_server=pick_game_server(),
+    )
 
     users_by_id = {str(u.id): u for u in User.objects.filter(id__in=ids)}
     MatchParticipant.objects.bulk_create(
@@ -114,7 +125,8 @@ def form_solo_test_match(cleared_user_ids: list[str]) -> Match:
     from apps.maps.models import MapPool
 
     match = Match.objects.create(
-        game_mode="5v5 Competitive", map_name="", status=Match.Status.IN_PROGRESS
+        game_mode="5v5 Competitive", map_name="", status=Match.Status.IN_PROGRESS,
+        assigned_server=pick_game_server(),
     )
     users_by_id = {str(u.id): u for u in User.objects.filter(id__in=cleared_user_ids)}
     MatchParticipant.objects.bulk_create(
