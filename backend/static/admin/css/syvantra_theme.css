@@ -143,14 +143,128 @@ input[type="submit"].default,
     background: var(--delete-button-bg) !important;
 }
 
-/* Login page card */
+/* Login page card — centered on a subtle radial glow instead of the
+   default plain top-left form, so the login screen reads as a "product"
+   rather than a bare Django form. */
+body.login {
+    background: radial-gradient(circle at 50% 20%, rgba(0, 255, 252, 0.06), transparent 60%), var(--body-bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .login #container {
     border: 1px solid rgba(0, 255, 252, 0.15);
-    box-shadow: 0 0 30px rgba(0, 255, 252, 0.06);
+    box-shadow: 0 0 40px rgba(0, 255, 252, 0.08), 0 20px 60px rgba(0, 0, 0, 0.5);
+    margin: 40px auto;
+    max-width: 420px;
+    width: 100%;
 }
 
 .login .form-row label {
     color: var(--body-quiet-color);
+}
+
+.login .submit-row input {
+    width: 100%;
+    font-size: 0.9rem;
+    padding: 10px;
+}
+
+/* ---------------------------------------------------------------------
+   Admin index dashboard app list — card grid instead of the stock plain
+   nested table (spec: "oddiy django admin panel bo'lib qolgan, chiroyli
+   uslubda qil"). Rendered by templates/admin/app_list.html.
+   --------------------------------------------------------------------- */
+
+.syvantra-app-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 8px;
+}
+
+.syvantra-app-card {
+    background: var(--body-bg);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.syvantra-app-card:hover {
+    border-color: rgba(0, 255, 252, 0.35);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.syvantra-app-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--header-bg);
+    border-bottom: 2px solid rgba(0, 255, 252, 0.25);
+}
+
+.syvantra-app-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.syvantra-app-card-title {
+    font-family: "Rajdhani", "Inter", sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 0.9rem;
+    color: var(--header-color) !important;
+    text-decoration: none;
+}
+
+.syvantra-app-card-body {
+    padding: 6px 0;
+    flex: 1;
+}
+
+.syvantra-app-model-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--hairline-color);
+    font-size: 0.85rem;
+}
+
+.syvantra-app-model-row:last-child {
+    border-bottom: none;
+}
+
+.syvantra-app-model-row:hover {
+    background: rgba(0, 255, 252, 0.04);
+}
+
+.syvantra-app-model-name a {
+    color: var(--body-fg);
+    text-decoration: none;
+}
+
+.syvantra-app-model-name a:hover {
+    color: var(--link-fg);
+}
+
+.syvantra-app-model-actions {
+    display: flex;
+    gap: 10px;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+}
+
+.syvantra-app-model-actions a {
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
 }
 
 /* ---------------------------------------------------------------------

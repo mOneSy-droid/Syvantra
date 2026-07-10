@@ -19,6 +19,8 @@ class SiteBanner(TimeStampedModel):
 
     class Meta:
         ordering = ["display_order", "-created_at"]
+        verbose_name = "Hero image"
+        verbose_name_plural = "Hero images"
 
     def __str__(self):
         return self.title

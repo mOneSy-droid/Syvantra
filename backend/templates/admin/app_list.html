@@ -1,0 +1,41 @@
+{% load i18n syvantra_extras %}
+
+{% if app_list %}
+<div class="syvantra-app-grid">
+  {% for app in app_list %}
+    <div class="syvantra-app-card app-{{ app.app_label }}{% if app.app_url in request.path|urlencode %} current-app{% endif %}">
+      <div class="syvantra-app-card-header">
+        <span class="syvantra-app-icon">{{ app.app_label|app_icon }}</span>
+        <a href="{{ app.app_url }}" class="syvantra-app-card-title" title="{% blocktranslate with name=app.name %}Models in the {{ name }} application{% endblocktranslate %}">{{ app.name }}</a>
+      </div>
+      <div class="syvantra-app-card-body">
+        {% for model in app.models %}
+          <div class="syvantra-app-model-row model-{{ model.object_name|lower }}{% if model.admin_url in request.path|urlencode %} current-model{% endif %}">
+            <span class="syvantra-app-model-name">
+              {% if model.admin_url %}
+                <a href="{{ model.admin_url }}"{% if model.admin_url in request.path|urlencode %} aria-current="page"{% endif %}>{{ model.name }}</a>
+              {% else %}
+                {{ model.name }}
+              {% endif %}
+            </span>
+            <span class="syvantra-app-model-actions">
+              {% if model.add_url %}
+                <a href="{{ model.add_url }}" class="addlink">{% translate 'Add' %}</a>
+              {% endif %}
+              {% if model.admin_url and show_changelinks %}
+                {% if model.view_only %}
+                  <a href="{{ model.admin_url }}" class="viewlink">{% translate 'View' %}</a>
+                {% else %}
+                  <a href="{{ model.admin_url }}" class="changelink">{% translate 'Change' %}</a>
+                {% endif %}
+              {% endif %}
+            </span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% else %}
+  <p>{% translate 'You don’t have permission to view or edit anything.' %}</p>
+{% endif %}

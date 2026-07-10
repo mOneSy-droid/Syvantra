@@ -13,6 +13,7 @@ import { MatchHistoryItem, MatchDetailItem, Highlight, SiteBanner } from '../typ
 import { Skeleton } from '../components/Skeleton';
 import { CountUp } from '../components/CountUp';
 import { LevelBadge } from '../components/LevelBadge';
+import { HeroCarousel } from '../components/HeroCarousel';
 import { eloToLevel } from '../utils/level';
 import { Shield, Trophy, Activity, Target, Flame, Calendar, Award, Globe, ThumbsUp, ChevronRight, Eye, RefreshCw, X, Clock, TrendingUp } from 'lucide-react';
 
@@ -76,31 +77,10 @@ export const ProfilePage: React.FC = () => {
   return (
     <div className="space-y-6">
 
-      {/* Promo banners (admin-managed, spec §15.4.1) */}
-      {banners.length > 0 && (
-        <div className="flex gap-4 overflow-x-auto pb-1">
-          {banners.map((banner) => {
-            const content = (
-              <div className="relative w-full sm:w-96 flex-shrink-0 h-28 angled-top-right overflow-hidden border border-border-custom">
-                <img src={banner.image} alt={banner.title} className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-bg-main/90 via-bg-main/20 to-transparent flex flex-col justify-end p-3">
-                  <div className="text-sm font-display font-black uppercase tracking-wider text-txt-main">{banner.title}</div>
-                  {banner.subtitle && (
-                    <div className="text-[10px] font-mono text-txt-muted uppercase">{banner.subtitle}</div>
-                  )}
-                </div>
-              </div>
-            );
-            return banner.linkUrl ? (
-              <a key={banner.id} href={banner.linkUrl} target="_blank" rel="noopener noreferrer" className="block">
-                {content}
-              </a>
-            ) : (
-              <div key={banner.id}>{content}</div>
-            );
-          })}
-        </div>
-      )}
+      {/* Hero image (admin-managed, spec §15.4.1) — auto-rotates through
+          every active banner every few seconds, so an admin only needs to
+          add/toggle entries in "Hero images" to keep the dashboard fresh. */}
+      <HeroCarousel banners={banners} />
 
       {/* 1. Header Profile Panel with customized Angled corners */}
       {loading ? (
